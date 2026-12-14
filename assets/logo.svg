@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="t">
+  <title id="t">Anti-generic UI: the AI sparkle, sliced in two</title>
+  <defs>
+    <path id="sparkle" d="M128 24C138 86 170 118 232 128C170 138 138 170 128 232C118 170 86 138 24 128C86 118 118 86 128 24Z"/>
+    <clipPath id="top"><path transform="rotate(-22 128 128)" d="M-100-100H356V128H-100Z"/></clipPath>
+    <clipPath id="bottom"><path transform="rotate(-22 128 128)" d="M-100 128H356V356H-100Z"/></clipPath>
+  </defs>
+  <rect width="256" height="256" fill="#F2EDE1"/>
+  <use href="#sparkle" clip-path="url(#top)" transform="translate(14.8 -6)" fill="#1B1813"/>
+  <use href="#sparkle" clip-path="url(#bottom)" transform="translate(-14.8 6)" fill="#E5401C"/>
+</svg>
