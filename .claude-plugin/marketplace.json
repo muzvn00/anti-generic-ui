@@ -1,0 +1,13 @@
+{
+  "name": "yovi-labs",
+  "owner": {
+    "name": "yovi-labs"
+  },
+  "plugins": [
+    {
+      "name": "anti-generic-ui",
+      "source": "./",
+      "description": "Stops Claude from shipping generic AI-looking UI: a design workflow, direction catalog, ordered fix pass, signature details and a scanner for mechanical tells."
+    }
+  ]
+}

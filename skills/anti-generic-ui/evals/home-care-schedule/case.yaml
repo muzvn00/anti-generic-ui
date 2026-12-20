@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: home-care-schedule
+expected_outcome: |
+  schedule.html lays visits out on a horizontal time axis with caregivers as
+  rows, uses color only for visit status with a legend, marks the current
+  time, shows a factual coverage summary, and uses realistic names, times and
+  roles without cheerleading copy or emoji.

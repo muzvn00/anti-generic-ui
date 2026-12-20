@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Tasklify Dashboard</title>
+  <style>
+    body { background: #000; font-family: Inter, sans-serif; }
+    .hero { background: linear-gradient(135deg, #6366f1, #a855f7); padding: 26px 30px; }
+    .title { background-clip: text; -webkit-background-clip: text; color: transparent; font-size: 34px; }
+    .glass { backdrop-filter: blur(12px); box-shadow: 0 0 40px #8b5cf6; }
+    button:focus { outline: none; }
+    .badge { font-size: 11px; }
+    .stat { font-size: 13px; } .stat-value { font-size: 30px; } .delta { font-size: 15px; }
+    .nav { font-size: 17px; } .sub { font-size: 19px; } .tiny { font-size: 10px; } .big { font-size: 44px; }
+    @keyframes float { from { transform: translateY(0); } to { transform: translateY(-6px); } }
+  </style>
+</head>
+<body>
+  <aside class="w-64 bg-indigo-950 text-white">
+    <a class="flex items-center gap-2 rounded-2xl bg-violet-600 px-4 py-2">🏠 Dashboard</a>
+    <a class="flex items-center gap-2 px-4 py-2">✅ My Tasks <span class="rounded-full bg-pink-500 px-2">NEW</span></a>
+    <a class="flex items-center gap-2 px-4 py-2">Tasklify AI ✨<span>PRO</span></a>
+  </aside>
+  <main class="p-[13px]">
+    <section class="hero bg-gradient-to-r from-indigo-500 to-purple-600 rounded-3xl shadow-2xl">
+      <h1 class="title">Welcome back, David! 👋</h1>
+      <p>Supercharge your productivity with our all-in-one, next-gen workspace. Let's crush it! 🚀</p>
+      <button class="animate-bounce bg-white text-indigo-600 rounded-full px-6 shadow-lg">Learn more</button>
+    </section>
+    <div class="grid grid-cols-4 gap-6">
+      <div class="rounded-2xl bg-white p-6 shadow-xl">
+        <div class="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">📈</div>
+        <p class="text-sm text-gray-500">Total Tasks</p>
+        <p class="text-3xl font-bold">1,000</p>
+      </div>
+      <div class="rounded-2xl bg-white p-6 shadow-xl">
+        <div class="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 text-amber-600">🔥</div>
+        <p class="text-sm text-gray-500">In Progress</p>
+        <p class="text-3xl font-bold">500</p>
+        <span class="text-rose-500 text-xs">+12.5%</span><span class="text-sky-500 text-lg">+12.5%</span>
+      </div>
+    </div>
+    <form><button type="submit">Submit</button></form>
+    <div style="color:#ef4444;border-color:#f97316;background:#eab308;fill:#22c55e;stroke:#14b8a6;caret-color:#0ea5e9"></div>
+    <div style="outline-color:#ec4899;color:#f43f5e;background:#84cc16;border-color:#06b6d4;fill:#3b82f6"></div>
+  </main>
+</body>
+</html>

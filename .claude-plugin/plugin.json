@@ -1,0 +1,12 @@
+{
+  "name": "anti-generic-ui",
+  "description": "Stops Claude from shipping generic AI-looking UI: a design workflow, direction catalog, ordered fix pass, signature details and a scanner for mechanical tells.",
+  "version": "2.0.0",
+  "author": {
+    "name": "yovi-labs"
+  },
+  "homepage": "https://github.com/yovi-labs/anti-generic-ui",
+  "repository": "https://github.com/yovi-labs/anti-generic-ui",
+  "license": "MIT",
+  "keywords": ["design", "ui", "frontend", "tailwind", "shadcn", "dashboard", "skill"]
+}

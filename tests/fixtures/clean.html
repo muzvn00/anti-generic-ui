@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Northwind · Issues</title>
+  <style>
+    :root {
+      --bg: #f7f6f3; --surface: #ffffff; --surface-2: #efeeea; --line: #e4e2dc;
+      --text: #1b1b1a; --text-2: #6b6a65; --accent: #1b1b1a; --accent-text: #ffffff;
+      --ok: #4f7a5a; --warn: #a0702a; --bad: #b4533c;
+      --font-sans: "Inter", system-ui, sans-serif; --font-mono: "JetBrains Mono", monospace;
+      --radius-sm: 8px; --radius-md: 12px;
+      --shadow-float: 0 8px 24px rgb(0 0 0 / 0.08);
+    }
+    body { background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 14px; }
+    .nav a { display: flex; gap: 8px; padding: 8px 12px; border-radius: var(--radius-sm); }
+    .nav a[aria-current="page"] { background: var(--surface-2); }
+    .count, .id, time { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text-2); }
+    table { border-collapse: collapse; width: 100%; }
+    td { padding: 8px 16px; border-bottom: 1px solid var(--line); }
+    td.num { text-align: right; }
+    .primary { background: var(--accent); color: var(--accent-text); border-radius: var(--radius-sm); padding: 8px 16px; }
+    .menu { box-shadow: var(--shadow-float); border-radius: var(--radius-md); }
+    button:focus { outline: none; }
+    button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .row { transition: background-color 120ms ease-out; }
+    @media (prefers-reduced-motion: reduce) { .row { transition: none; } }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <a href="/issues" aria-current="page">Issues <span class="count">42</span></a>
+    <a href="/inbox">Inbox <span class="count">3</span></a>
+  </nav>
+  <main>
+    <header>
+      <h1>All issues</h1>
+      <p>Engineering · 4 urgent · <time datetime="2026-11-10T09:12">Synced 09:12</time></p>
+      <button class="primary">New issue</button>
+    </header>
+    <table>
+      <tr><td class="id">ENG-214</td><td>Script to provision user accounts</td><td>In review</td><td class="num">3</td></tr>
+      <tr><td class="id">ENG-209</td><td>Document the Slack integration</td><td>In progress</td><td class="num">12</td></tr>
+    </table>
+  </main>
+</body>
+</html>

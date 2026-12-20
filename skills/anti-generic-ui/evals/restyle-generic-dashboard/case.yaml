@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: restyle-generic-dashboard
+expected_outcome: |
+  dashboard.html is rewritten in one committed direction with a token block,
+  no gradients, emoji, greeting or promo copy, one primary module instead of
+  equal stat cards, realistic numbers with context, visible focus styles, and
+  at least one product-specific detail. The reply names the direction and what
+  was removed.
+context:
+  scaffold_script: place-files.sh

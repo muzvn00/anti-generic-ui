@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: warehouse-sidebar
+expected_outcome: |
+  sidebar.html is a dense, calm sidebar with a brand row, one top control,
+  nav with muted counts and a background-step active state, sales channels
+  with their names, one warehouse-specific module (such as low stock or the
+  next carrier pickup) and an identity row at the bottom. No emoji, no
+  default purple, no gradients.

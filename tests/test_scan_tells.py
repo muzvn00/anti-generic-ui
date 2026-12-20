@@ -1,0 +1,247 @@
+"""Tests for skills/anti-generic-ui/scripts/scan_tells.py.
+
+Run from the repo root:
+    python -m unittest discover -s tests -v
+"""
+
+import io
+import json
+import os
+import sys
+import unittest
+from contextlib import redirect_stdout
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SKILL = os.path.join(ROOT, "skills", "anti-generic-ui")
+FIXTURES = os.path.join(ROOT, "tests", "fixtures")
+sys.path.insert(0, os.path.join(SKILL, "scripts"))
+
+import scan_tells  # noqa: E402
+
+
+def rules_in(text, path="sample.html"):
+    return {finding.rule for finding in scan_tells.scan_text(text, path)}
+
+
+class LineRules(unittest.TestCase):
+    def assertFlags(self, rule, *samples):
+        for sample in samples:
+            with self.subTest(sample=sample):
+                self.assertIn(rule, rules_in(sample))
+
+    def assertClean(self, rule, *samples):
+        for sample in samples:
+            with self.subTest(sample=sample):
+                self.assertNotIn(rule, rules_in(sample))
+
+    def test_gradient(self):
+        self.assertFlags("gradient",
+                         "background: linear-gradient(90deg, red, blue);",
+                         '<div class="bg-gradient-to-r from-sky-500">',
+                         '<div class="bg-linear-to-r">')
+        self.assertClean("gradient", '<div class="bg-surface">', "gradient-map: none;")
+
+    def test_gradient_text(self):
+        self.assertFlags("gradient-text", '<h1 class="bg-clip-text">', "-webkit-background-clip: text;")
+        self.assertClean("gradient-text", "background-clip: padding-box;")
+
+    def test_default_purple(self):
+        self.assertFlags("default-purple",
+                         '<a class="bg-indigo-600">', '<a class="hover:text-violet-500">',
+                         "color: #6366F1;", '<p class="from-purple-500">')
+        self.assertClean("default-purple", '<a class="bg-accent">', "color: #6366f2;",
+                         '<a class="bg-indigo">')
+
+    def test_glass_glow(self):
+        self.assertFlags("glass-glow", '<div class="backdrop-blur-md">', "box-shadow: 0 0 40px #fff;",
+                         '<div class="shadow-violet-500/50">')
+        self.assertClean("glass-glow", "box-shadow: 0 0 0 2px var(--focus);", '<div class="shadow-sm">')
+
+    def test_heavy_shadow(self):
+        self.assertFlags("heavy-shadow", '<div class="shadow-lg">', '<div class="md:shadow-2xl">')
+        self.assertClean("heavy-shadow", '<div class="shadow-sm">', '<div class="shadow-float">')
+
+    def test_big_radius(self):
+        self.assertFlags("big-radius", '<div class="rounded-2xl">')
+        self.assertClean("big-radius", '<div class="rounded-md">', '<div class="rounded-xl">')
+
+    def test_emoji(self):
+        self.assertFlags("emoji-in-ui", "<h1>Launch 🚀</h1>", "<span>AI ✨</span>", "<td>✅ Done</td>")
+        self.assertClean("emoji-in-ui", "<td>✓ Done</td>", "<kbd>⌘K</kbd>", "<span>→</span>")
+
+    def test_greeting(self):
+        self.assertFlags("greeting", "<h1>Welcome back, David!</h1>")
+        self.assertClean("greeting", "<h1>My week</h1>")
+
+    def test_filler_copy(self):
+        self.assertFlags("filler-copy", "<p>Supercharge your workflow</p>", "<p>A seamless, all-in-one hub</p>",
+                         "<p>Your team is crushing it</p>")
+        self.assertClean("filler-copy", "<p>Payroll for 40-person agencies</p>", "const elevated = true;")
+
+    def test_generic_cta(self):
+        self.assertFlags("generic-cta", "<button>Submit</button>", "<a> Learn more </a>",
+                         'label: "Click here"')
+        self.assertClean("generic-cta", "<button>Export CSV</button>", '<button type="submit">Save</button>')
+
+    def test_hype_badge(self):
+        self.assertFlags("hype-badge", "<span>NEW</span>", "<span> PRO </span>")
+        self.assertClean("hype-badge", 'if (status === "NEW") {', "<span>New issue</span>")
+
+    def test_icon_circle(self):
+        self.assertFlags("icon-circle",
+                         '<div class="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100">')
+        self.assertClean("icon-circle",
+                         '<div class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100">',
+                         '<img class="rounded-full h-8 w-8">')
+
+    def test_attention_animation(self):
+        self.assertFlags("attention-animation", '<span class="animate-ping">', '<b class="animate-bounce">')
+        self.assertClean("attention-animation", '<div class="animate-pulse">')
+
+    def test_off_scale_spacing(self):
+        self.assertFlags("off-scale-spacing", '<div class="p-[13px]">', "margin: 10px;",
+                         "padding: 26px 30px;")
+        self.assertClean("off-scale-spacing", '<div class="p-[16px]">', "padding: 12px 24px;",
+                         "border: 1px solid;", "gap: 2px;", "padding: var(--space-4);")
+
+    def test_pure_black(self):
+        self.assertFlags("pure-black", "body { background: #000; }", '<div class="bg-black">')
+        self.assertClean("pure-black", '<div class="bg-black/50">', "color: #000;")
+
+    def test_focus_removed(self):
+        self.assertIn("focus-removed", rules_in("button:focus { outline: none; }"))
+        self.assertIn("focus-removed", rules_in('<button class="focus:outline-none">'))
+        with_replacement = "button:focus { outline: none; }\nbutton:focus-visible { outline: 2px solid; }"
+        self.assertNotIn("focus-removed", rules_in(with_replacement))
+
+
+class Suppression(unittest.TestCase):
+    def test_ignore_all_on_line(self):
+        self.assertEqual(rules_in('<div class="shadow-lg bg-indigo-600"> <!-- anti-generic-ui: ignore -->'), set())
+
+    def test_ignore_one_rule(self):
+        found = rules_in('<div class="shadow-lg bg-indigo-600"> <!-- anti-generic-ui: ignore heavy-shadow -->')
+        self.assertEqual(found, {"default-purple"})
+
+    def test_ignore_several_rules(self):
+        line = '<div class="shadow-lg bg-indigo-600"> {/* anti-generic-ui: ignore heavy-shadow, default-purple */}'
+        self.assertEqual(rules_in(line), set())
+
+    def test_ignore_file(self):
+        self.assertEqual(rules_in("/* anti-generic-ui: ignore-file */\n.a { background: #000; }"), set())
+
+
+class ProjectRules(unittest.TestCase):
+    def project(self, text):
+        stats = scan_tells.ProjectStats()
+        scan_tells.scan_text(text, "a.css", stats)
+        return {finding.rule for finding in scan_tells.project_findings(stats)}
+
+    def test_color_sprawl(self):
+        colors = "".join(f".c{i} {{ color: #{i:02d}{i:02d}{i:02d}; }}\n" for i in range(13))
+        self.assertIn("color-sprawl", self.project(colors))
+
+    def test_token_definitions_are_not_sprawl(self):
+        tokens = "".join(f"  --c{i}: #{i:02d}{i:02d}{i:02d};\n" for i in range(20))
+        self.assertNotIn("color-sprawl", self.project(":root {\n" + tokens + "}"))
+
+    def test_font_size_sprawl(self):
+        sizes = "".join(f".t{i} {{ font-size: {10 + i}px; }}\n" for i in range(9))
+        self.assertIn("font-size-sprawl", self.project(sizes))
+
+    def test_radius_sprawl(self):
+        radii = "".join(f".r{i} {{ border-radius: {i + 1}px; }}\n" for i in range(5))
+        self.assertIn("radius-sprawl", self.project(radii))
+
+    def test_reduced_motion(self):
+        self.assertIn("no-reduced-motion", self.project("@keyframes spin { to { rotate: 1turn; } }"))
+        handled = "@keyframes spin {}\n@media (prefers-reduced-motion: reduce) { * { animation: none; } }"
+        self.assertNotIn("no-reduced-motion", self.project(handled))
+
+
+class Fixtures(unittest.TestCase):
+    def test_generic_fixture_is_flagged_broadly(self):
+        found = {f.rule for f in scan_tells.scan_paths([os.path.join(FIXTURES, "generic.html")])}
+        expected = {
+            "gradient", "gradient-text", "default-purple", "glass-glow", "heavy-shadow", "big-radius",
+            "emoji-in-ui", "greeting", "filler-copy", "generic-cta", "hype-badge", "icon-circle",
+            "attention-animation", "off-scale-spacing", "pure-black", "focus-removed",
+            "color-sprawl", "hue-sprawl", "font-size-sprawl", "no-reduced-motion",
+        }
+        self.assertEqual(expected - found, set())
+
+    def test_clean_fixture_has_no_warnings(self):
+        findings = scan_tells.scan_paths([os.path.join(FIXTURES, "clean.html")])
+        self.assertEqual([f for f in findings if f.severity != "info"], [])
+
+    def test_bundled_tokens_are_clean(self):
+        findings = scan_tells.scan_paths([os.path.join(SKILL, "assets", "tokens.css")])
+        self.assertEqual(findings, [])
+
+
+class Cli(unittest.TestCase):
+    def run_cli(self, *args):
+        buffer = io.StringIO()
+        with redirect_stdout(buffer):
+            code = scan_tells.main(list(args))
+        return code, buffer.getvalue()
+
+    def test_exit_code_on_errors(self):
+        code, output = self.run_cli(os.path.join(FIXTURES, "generic.html"))
+        self.assertEqual(code, 1)
+        self.assertIn("gradient-text", output)
+
+    def test_exit_code_clean(self):
+        code, _ = self.run_cli(os.path.join(FIXTURES, "clean.html"))
+        self.assertEqual(code, 0)
+
+    def test_fail_on_never(self):
+        code, _ = self.run_cli(os.path.join(FIXTURES, "generic.html"), "--fail-on", "never")
+        self.assertEqual(code, 0)
+
+    def test_json_output(self):
+        _, output = self.run_cli(os.path.join(FIXTURES, "generic.html"), "--json", "--min-severity", "error")
+        data = json.loads(output)
+        self.assertTrue(data)
+        self.assertTrue(all(item["severity"] == "error" for item in data))
+        self.assertTrue({"rule", "path", "line", "message", "ref"} <= set(data[0]))
+
+    def test_directory_scan_skips_node_modules(self):
+        files = list(scan_tells.iter_files([ROOT]))
+        self.assertFalse(any("node_modules" in path for path in files))
+        self.assertTrue(any(path.endswith("generic.html") for path in files))
+
+    def test_list_rules(self):
+        code, output = self.run_cli("--list-rules")
+        self.assertEqual(code, 0)
+        self.assertIn("focus-removed", output)
+        self.assertIn("color-sprawl", output)
+
+
+class References(unittest.TestCase):
+    def test_every_rule_points_to_an_existing_reference(self):
+        refs = {rule.ref for rule in scan_tells.RULES + [scan_tells.FOCUS_REMOVED]}
+        refs |= {ref for _, ref in scan_tells.PROJECT_RULES.values()}
+        for ref in refs:
+            with self.subTest(ref=ref):
+                self.assertTrue(os.path.isfile(os.path.join(SKILL, ref.split("#")[0])))
+
+    def test_every_rule_is_listed_in_tells_md(self):
+        with open(os.path.join(SKILL, "references", "tells.md"), encoding="utf-8") as handle:
+            tells = handle.read()
+        ids = [rule.id for rule in scan_tells.RULES + [scan_tells.FOCUS_REMOVED]] + list(scan_tells.PROJECT_RULES)
+        for rule_id in ids:
+            with self.subTest(rule=rule_id):
+                self.assertIn(f"`{rule_id}`", tells)
+
+    def test_skill_md_links_resolve(self):
+        import re
+        with open(os.path.join(SKILL, "SKILL.md"), encoding="utf-8") as handle:
+            text = handle.read()
+        for path in set(re.findall(r"`((?:references|assets|scripts)/[\w./-]+?\.(?:md|css|py))`", text)):
+            with self.subTest(path=path):
+                self.assertTrue(os.path.isfile(os.path.join(SKILL, path)))
+
+
+if __name__ == "__main__":
+    unittest.main()
