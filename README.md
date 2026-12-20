@@ -16,11 +16,13 @@ You know the look: indigo gradients, Inter, a shadow on every card, an icon in a
 
 ## What it does
 
-- **An 8-step workflow:** brief, direction, tokens, layout and hierarchy, build, removal pass, critique, report.
-- **A catalog of 7 directions:** editorial, Swiss / grid, technical / terminal, warm product, calm finance, bold / brutalist, soft tactile.
-- **Rules by area:** color, type, layout, surfaces, icons, copy, dashboards, landing pages, states, motion, RTL/Arabic, accessibility, Tailwind/shadcn.
+- **An 8-step workflow:** brief, direction, tokens, layout and hierarchy, build, fix pass, critique, report.
+- **An ordered fix pass** for restyling a screen: declutter, copy, font, imagery, colour, controls, layout, then signature details.
+- **Signature details:** small, data-driven details that only one product would have (a "now" line, a goal line, a scrubbable chart), with examples by product type.
+- **A catalog of 8 directions:** editorial, Swiss / grid, technical / terminal, warm product, calm finance, quiet ink tool, bold / brutalist, soft tactile.
+- **Rules by area:** color, type, layout, surfaces, icons, copy, controls, sidebars, dashboards, live and process states, landing pages, states, motion, RTL/Arabic, accessibility, Tailwind/shadcn.
 - **A tells checklist** for finding and removing the signs of AI-generated UI.
-- **4 critique tests:** squint, grayscale, swap and real content.
+- **5 critique tests:** before/after, squint, grayscale, swap and real content.
 
 Read the full skill in [SKILL.md](skills/anti-generic-ui/SKILL.md).
 
