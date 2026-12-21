@@ -2,9 +2,40 @@
 
 # Anti-generic UI
 
-A Claude skill that stops AI from generating the same generic UI.
+**A Claude skill that stops AI from shipping the same generic UI.**
 
-You know the look: indigo gradients, a shadow on every card, an icon in a colored circle next to every title, emoji in the nav, "Welcome back 👋". This skill makes Claude choose a visual direction, build a clear hierarchy, remove whatever isn't doing a job, and add the few details that only your product would have.
+Indigo gradients, a shadow on every card, an icon in a colored circle beside every title, emoji in the nav, "Welcome back 👋". This skill makes Claude pick a visual direction, build a clear hierarchy, remove what isn't doing a job, and add the few details only your product would have.
+
+## Quick start
+
+In Claude Code:
+
+```text
+/plugin marketplace add muzvn00/anti-generic-ui
+/plugin install anti-generic-ui@yovi-labs
+```
+
+Then ask:
+
+```text
+Restyle the billing dashboard so it doesn't look AI-generated
+```
+
+## What it catches
+
+The bundled scanner run on a [sample generic page](tests/fixtures/generic.html) (excerpt):
+
+```text
+9:14   error  gradient-text      Gradient text. Use solid text; let weight and size carry emphasis.
+11:20  error  focus-removed      Focus outline removed with no :focus-visible replacement in this file.
+8:49   warn   default-purple     Default indigo/violet/purple. Pick the accent from the direction.
+26:25  warn   greeting           Greeting header. Replace with context: period, what changed, what needs attention.
+27:10  warn   filler-copy        Filler or cheerleading copy. Say the specific fact or outcome.
+
+2 error, 25 warn, 15 info in 1 file(s).
+```
+
+If it saves you a redesign pass, a star helps other people find it.
 
 ## The 5 core rules
 
@@ -51,12 +82,7 @@ tests/                            # scanner unit tests and fixtures
 
 ## Install
 
-### Claude Code (plugin)
-
-```text
-/plugin marketplace add yovi-labs/anti-generic-ui
-/plugin install anti-generic-ui@yovi-labs
-```
+The plugin install is in [Quick start](#quick-start). Other options:
 
 ### Claude Code (copy the skill)
 
@@ -65,7 +91,7 @@ Copy `skills/anti-generic-ui` into `~/.claude/skills/` for all projects, or `.cl
 macOS and Linux:
 
 ```bash
-git clone https://github.com/yovi-labs/anti-generic-ui.git
+git clone https://github.com/muzvn00/anti-generic-ui.git
 mkdir -p ~/.claude/skills
 cp -r anti-generic-ui/skills/anti-generic-ui ~/.claude/skills/
 ```
@@ -73,7 +99,7 @@ cp -r anti-generic-ui/skills/anti-generic-ui ~/.claude/skills/
 Windows (PowerShell):
 
 ```powershell
-git clone https://github.com/yovi-labs/anti-generic-ui.git
+git clone https://github.com/muzvn00/anti-generic-ui.git
 New-Item -ItemType Directory -Force ~/.claude/skills
 Copy-Item -Recurse -Force anti-generic-ui/skills/anti-generic-ui ~/.claude/skills/
 ```
@@ -85,10 +111,10 @@ Copy-Item -Recurse -Force anti-generic-ui/skills/anti-generic-ui ~/.claude/skill
 
 ## Use
 
-Claude picks up the skill when you ask it to build, restyle or review a UI. You can also call it by name:
+Claude picks up the skill when you ask it to build, restyle or review a UI. You can also call it by name (as installed by the plugin; a copied skill is just `/anti-generic-ui`):
 
 ```text
-/anti-generic-ui Restyle the billing dashboard
+/anti-generic-ui:anti-generic-ui Restyle the billing dashboard
 ```
 
 ## The scanner
@@ -134,7 +160,7 @@ For a tell that needs judgment, add it to `references/tells.md` and the relevant
 
 ## Credit
 
-The 5 core rules are inspired by a video by anasmasti.
+The 5 core rules are inspired by a video by [muzvn00](https://github.com/muzvn00).
 
 ## License
 
