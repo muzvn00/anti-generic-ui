@@ -158,10 +158,6 @@ PRs are welcome for new "AI tells". For a tell a pattern can catch:
 
 For a tell that needs judgment, add it to `references/tells.md` and the relevant reference file, and say where you keep seeing it.
 
-## Credit
-
-The 5 core rules are inspired by a video by [muzvn00](https://github.com/muzvn00).
-
 ## License
 
 [MIT](LICENSE)
