@@ -1,8 +1,19 @@
-<img src="assets/logo.svg" alt="Anti-generic UI logo: the AI sparkle, sliced in two" width="128" height="128">
+<div align="center">
+
+<img src="assets/logo.svg" alt="Anti-generic UI logo" width="128" height="128">
 
 # Anti-generic UI
 
-**A Claude skill that stops AI from shipping the same generic UI.**
+**Stop AI from shipping the same generic UI.**
+
+A Claude skill with a design workflow, a direction catalog and a scanner for the obvious tells.
+
+[![test](https://github.com/muzvn00/anti-generic-ui/actions/workflows/test.yml/badge.svg)](https://github.com/muzvn00/anti-generic-ui/actions/workflows/test.yml)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+[Quick start](#quick-start) · [The rules](#the-5-core-rules) · [Scanner](#the-scanner) · [Contributing](#contributing)
+
+</div>
 
 Indigo gradients, a shadow on every card, an icon in a colored circle beside every title, emoji in the nav, "Welcome back 👋". This skill makes Claude pick a visual direction, build a clear hierarchy, remove what isn't doing a job, and add the few details only your product would have.
 
@@ -58,28 +69,6 @@ The skill follows a fixed workflow and loads detail only when a step needs it:
 7. **Critique**: before/after, squint, grayscale, swap and real-content tests.
 8. **Report**: direction, what was removed, signature details, scanner result.
 
-## Structure
-
-```text
-skills/anti-generic-ui/
-├── SKILL.md                      # workflow, core rules, reference map (always loaded)
-├── references/                   # loaded only when a step needs them
-│   ├── directions.md             # 8 directions with token values
-│   ├── foundations.md            # color, type, layout, surfaces, icons, motion
-│   ├── content.md                # copy, realistic data, empty and error states
-│   ├── fix-pass.md               # the ordered 8-step fix pass
-│   ├── signature-details.md      # product-specific details and their patterns
-│   ├── accessibility-and-rtl.md  # states, contrast, keyboard, RTL and Arabic
-│   ├── frameworks.md             # Tailwind v3/v4, shadcn/ui, CSS variables
-│   ├── tells.md                  # full checklist, mapped to scanner rules
-│   └── patterns/                 # sidebar, dashboard, controls, process states, landing page
-├── assets/tokens.css             # starter tokens (light + dark, reduced motion, focus)
-├── scripts/scan_tells.py         # static scanner for mechanical tells
-└── evals/                        # test cases for `claude plugin eval`
-tests/                            # scanner unit tests and fixtures
-.claude-plugin/                   # plugin and marketplace manifests
-```
-
 ## Install
 
 The plugin install is in [Quick start](#quick-start). Other options:
@@ -130,6 +119,31 @@ python skills/anti-generic-ui/scripts/scan_tells.py --list-rules
 It exits with 1 when a finding is at or above `--fail-on` (default `error`), so it can run in CI. Suppress a deliberate case on its line with `anti-generic-ui: ignore <rule>`, or a whole file with `anti-generic-ui: ignore-file`.
 
 It can't judge hierarchy or taste; that's what the rest of the skill is for.
+
+<details>
+<summary><b>Project structure</b></summary>
+
+```text
+skills/anti-generic-ui/
+├── SKILL.md                      # workflow, core rules, reference map (always loaded)
+├── references/                   # loaded only when a step needs them
+│   ├── directions.md             # 8 directions with token values
+│   ├── foundations.md            # color, type, layout, surfaces, icons, motion
+│   ├── content.md                # copy, realistic data, empty and error states
+│   ├── fix-pass.md               # the ordered 8-step fix pass
+│   ├── signature-details.md      # product-specific details and their patterns
+│   ├── accessibility-and-rtl.md  # states, contrast, keyboard, RTL and Arabic
+│   ├── frameworks.md             # Tailwind v3/v4, shadcn/ui, CSS variables
+│   ├── tells.md                  # full checklist, mapped to scanner rules
+│   └── patterns/                 # sidebar, dashboard, controls, process states, landing page
+├── assets/tokens.css             # starter tokens (light + dark, reduced motion, focus)
+├── scripts/scan_tells.py         # static scanner for mechanical tells
+└── evals/                        # test cases for `claude plugin eval`
+tests/                            # scanner unit tests and fixtures
+.claude-plugin/                   # plugin and marketplace manifests
+```
+
+</details>
 
 ## Development
 
