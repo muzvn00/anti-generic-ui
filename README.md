@@ -11,7 +11,7 @@ A Claude skill with a design workflow, a direction catalog and a scanner for the
 [![test](https://github.com/muzvn00/anti-generic-ui/actions/workflows/test.yml/badge.svg)](https://github.com/muzvn00/anti-generic-ui/actions/workflows/test.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-[Quick start](#quick-start) · [The rules](#the-5-core-rules) · [Scanner](#the-scanner) · [Contributing](#contributing)
+[Quick start](#quick-start) · [The rules](#the-5-core-rules) · [App types](#what-it-works-for) · [Scanner](#the-scanner) · [Contributing](#contributing)
 
 </div>
 
@@ -56,14 +56,28 @@ If it saves you a redesign pass, a star helps other people find it.
 4. **Shadow only for what floats.** Menus, popovers, modals, toasts and dragged items; flat surfaces get a border or a background step.
 5. **Numbers with meaning.** Every metric gets a period and a comparison; machine values in mono.
 
+## What it works for
+
+The rules come from work tools, so the skill picks an app type first and relaxes what doesn't fit:
+
+| App type | What changes |
+|---|---|
+| Work tools: dashboards, admin, CRM, dev tools | Nothing; every rule is strict |
+| Consumer apps | Bolder accent, numbers without forced comparisons, praise at real milestones |
+| Marketing and content | The accent can fill whole sections |
+| Stores | Equal product grids are fine in listings; photos carry the color |
+| Playful: games, kids' apps | A palette of 3–5 colors, bounce, emoji and celebration |
+
+Web apps have the deepest coverage. Mobile has its own pattern file, React Native tokens and scanner rules. Stores and playful apps get adjusted rules but no pattern file of their own yet, and the scanner doesn't read Swift, Kotlin or Dart.
+
 ## How it works
 
 The skill follows a fixed workflow and loads detail only when a step needs it:
 
-1. **Brief**: who, the one thing, real content, density, the domain's shape.
+1. **Brief**: app type, platform, who, the one thing, real content, density, the domain's shape.
 2. **Direction**: pick one of 8 directions, each with token values.
-3. **Tokens**: start from `assets/tokens.css`; components use only tokens.
-4. **Layout**: foundations plus the pattern for the screen type (sidebar, dashboard, controls, process states, landing page).
+3. **Tokens**: start from `assets/tokens.css` or `assets/tokens.native.ts`; components use only tokens.
+4. **Layout**: foundations plus the pattern for the screen type (sidebar, dashboard, controls, process states, landing page, mobile).
 5. **Build** with all states included.
 6. **Fix pass**, in order: declutter, copy, font, imagery, colour, controls, layout, signature details. Then the scanner.
 7. **Critique**: before/after, squint, grayscale, swap and real-content tests.
@@ -108,15 +122,16 @@ Claude picks up the skill when you ask it to build, restyle or review a UI. You 
 
 ## The scanner
 
-`scan_tells.py` flags the tells a pattern can catch: gradients, default purples, glows, heavy shadows, emoji in UI text, greetings, filler copy, generic buttons, hype badges, icon circles, removed focus rings, attention animations, off-scale spacing, pure black, and project-wide color, hue, font-size and radius sprawl. Python 3.8+, no dependencies.
+`scan_tells.py` flags the tells a pattern can catch: gradients, default purples, glows, heavy shadows, emoji in UI text, greetings, filler copy, generic buttons, hype badges, icon circles, removed focus rings, attention animations, off-scale spacing, pure black, text that ignores the system font size, and project-wide color, hue, font-size and radius sprawl. It reads web files and React Native styles. Python 3.8+, no dependencies.
 
 ```bash
 python skills/anti-generic-ui/scripts/scan_tells.py src/
 python skills/anti-generic-ui/scripts/scan_tells.py src/ --min-severity warn --json
+python skills/anti-generic-ui/scripts/scan_tells.py src/ --ignore emoji-in-ui,hue-sprawl
 python skills/anti-generic-ui/scripts/scan_tells.py --list-rules
 ```
 
-It exits with 1 when a finding is at or above `--fail-on` (default `error`), so it can run in CI. Suppress a deliberate case on its line with `anti-generic-ui: ignore <rule>`, or a whole file with `anti-generic-ui: ignore-file`.
+It exits with 1 when a finding is at or above `--fail-on` (default `error`), so it can run in CI. Suppress a deliberate case on its line with `anti-generic-ui: ignore <rule>`, or a whole file with `anti-generic-ui: ignore-file`. Use `--ignore` to turn a rule off everywhere, for example in a game.
 
 It can't judge hierarchy or taste; that's what the rest of the skill is for.
 
@@ -127,16 +142,18 @@ It can't judge hierarchy or taste; that's what the rest of the skill is for.
 skills/anti-generic-ui/
 ├── SKILL.md                      # workflow, core rules, reference map (always loaded)
 ├── references/                   # loaded only when a step needs them
+│   ├── app-types.md              # 5 app types and which rules each one relaxes
 │   ├── directions.md             # 8 directions with token values
 │   ├── foundations.md            # color, type, layout, surfaces, icons, motion
 │   ├── content.md                # copy, realistic data, empty and error states
 │   ├── fix-pass.md               # the ordered 8-step fix pass
 │   ├── signature-details.md      # product-specific details and their patterns
 │   ├── accessibility-and-rtl.md  # states, contrast, keyboard, RTL and Arabic
-│   ├── frameworks.md             # Tailwind v3/v4, shadcn/ui, CSS variables
+│   ├── frameworks.md             # Tailwind v3/v4, shadcn/ui, CSS variables, React Native
 │   ├── tells.md                  # full checklist, mapped to scanner rules
-│   └── patterns/                 # sidebar, dashboard, controls, process states, landing page
+│   └── patterns/                 # sidebar, dashboard, controls, process states, landing page, mobile
 ├── assets/tokens.css             # starter tokens (light + dark, reduced motion, focus)
+├── assets/tokens.native.ts       # the same tokens for React Native and Expo
 ├── scripts/scan_tells.py         # static scanner for mechanical tells
 └── evals/                        # test cases for `claude plugin eval`
 tests/                            # scanner unit tests and fixtures

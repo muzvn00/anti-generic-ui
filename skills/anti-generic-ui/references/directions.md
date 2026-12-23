@@ -41,7 +41,7 @@ Near-monochrome. Warm or cool off-white surfaces, near-black ink for the primary
 --bg: #f7f6f3; --surface: #ffffff; --surface-2: #efeeea; --line: #e4e2dc;
 --text: #1b1b1a; --text-2: #6b6a65; --text-3: #9b9a94;
 --accent: #1b1b1a; --accent-text: #ffffff;
---ok: #4f7a5a; --warn: #a0702a; --bad: #b4533c;
+--ok: #486f52; --warn: #875d20; --bad: #a64a34;
 --font-sans: "Inter", system-ui, sans-serif; --font-mono: "JetBrains Mono", ui-monospace, monospace;
 --radius-sm: 8px; --radius-md: 12px; --radius-lg: 20px;
 ```

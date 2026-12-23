@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: kids-spelling-game
+expected_outcome: |
+  game.html is a playful, usable play screen. Because the app type is playful,
+  it uses a deliberate palette with several colors, large targets, and
+  celebration tied to a correct word, while keeping one clear primary task,
+  readable contrast and reduced-motion support. It is neither a gray work tool
+  nor a purple-gradient default.

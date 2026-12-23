@@ -15,6 +15,8 @@ Eight steps, in order, one concern at a time. Each step has a goal you could wri
 | 7 | Layout | Hairlines, aligned numbers, the domain's axis |
 | 8 | Signature details | 1–2 details only this product would have |
 
+**App type**: steps 2, 4 and 5 are written for work tools. For a consumer, store or playful screen, check `app-types.md` first so you don't remove something that belongs there. On mobile, step 6 follows `patterns/mobile.md` instead: no `⌘K` or hover.
+
 ## 1. Declutter: cut what nobody reads
 
 Delete before you restyle anything.

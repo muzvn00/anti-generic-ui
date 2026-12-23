@@ -7,9 +7,10 @@ Run from the repo root:
 import io
 import json
 import os
+import re
 import sys
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKILL = os.path.join(ROOT, "skills", "anti-generic-ui")
@@ -115,6 +116,28 @@ class LineRules(unittest.TestCase):
         self.assertNotIn("focus-removed", rules_in(with_replacement))
 
 
+class ReactNative(unittest.TestCase):
+    def test_style_props(self):
+        flagged = {
+            "gradient": '<LinearGradient colors={["#fff", "#eee"]}>',
+            "heavy-shadow": "card: { elevation: 12 },",
+            "pure-black": 'screen: { backgroundColor: "#000" },',
+            "off-scale-spacing": "row: { paddingHorizontal: 22, flex: 1 },",
+            "font-scaling-off": "<Text allowFontScaling={false}>",
+        }
+        for rule, sample in flagged.items():
+            with self.subTest(rule=rule):
+                self.assertIn(rule, rules_in(sample, "App.tsx"))
+
+    def test_acceptable_styles(self):
+        for sample in ("card: { elevation: 4 },", "const peak = { elevation: 1240 };",
+                       "row: { paddingHorizontal: 16, marginTop: -8 },", "gap: space.md,",
+                       "row: { padding: 12.5 * scale },",
+                       'screen: { backgroundColor: "#0f1112" },', "<Text allowFontScaling>"):
+            with self.subTest(sample=sample):
+                self.assertEqual(rules_in(sample, "App.tsx"), set())
+
+
 class Suppression(unittest.TestCase):
     def test_ignore_all_on_line(self):
         self.assertEqual(rules_in('<div class="shadow-lg bg-indigo-600"> <!-- anti-generic-ui: ignore -->'), set())
@@ -158,6 +181,17 @@ class ProjectRules(unittest.TestCase):
         handled = "@keyframes spin {}\n@media (prefers-reduced-motion: reduce) { * { animation: none; } }"
         self.assertNotIn("no-reduced-motion", self.project(handled))
 
+    def test_react_native_sprawl(self):
+        sizes = "".join(f"t{i}: {{ fontSize: {10 + i}, borderRadius: {i + 1} }},\n" for i in range(9))
+        self.assertTrue({"font-size-sprawl", "radius-sprawl"} <= self.project(sizes))
+        pills = "".join(f"p{i}: {{ borderRadius: {900 + i} }},\n" for i in range(9))
+        self.assertNotIn("radius-sprawl", self.project(pills))
+
+    def test_react_native_reduced_motion(self):
+        animated = "Animated.timing(x, { toValue: 1 }).start();"
+        self.assertIn("no-reduced-motion", self.project(animated))
+        self.assertNotIn("no-reduced-motion", self.project("AccessibilityInfo.isReduceMotionEnabled();\n" + animated))
+
 
 class Fixtures(unittest.TestCase):
     def test_generic_fixture_is_flagged_broadly(self):
@@ -174,9 +208,21 @@ class Fixtures(unittest.TestCase):
         findings = scan_tells.scan_paths([os.path.join(FIXTURES, "clean.html")])
         self.assertEqual([f for f in findings if f.severity != "info"], [])
 
+    def test_generic_native_fixture_is_flagged(self):
+        found = {f.rule for f in scan_tells.scan_paths([os.path.join(FIXTURES, "generic-native.tsx")])}
+        expected = {
+            "gradient", "default-purple", "heavy-shadow", "emoji-in-ui", "greeting", "generic-cta",
+            "off-scale-spacing", "pure-black", "font-scaling-off", "no-reduced-motion",
+        }
+        self.assertEqual(expected - found, set())
+
+    def test_clean_native_fixture_is_clean(self):
+        self.assertEqual(scan_tells.scan_paths([os.path.join(FIXTURES, "clean-native.tsx")]), [])
+
     def test_bundled_tokens_are_clean(self):
-        findings = scan_tells.scan_paths([os.path.join(SKILL, "assets", "tokens.css")])
-        self.assertEqual(findings, [])
+        for name in ("tokens.css", "tokens.native.ts"):
+            with self.subTest(name=name):
+                self.assertEqual(scan_tells.scan_paths([os.path.join(SKILL, "assets", name)]), [])
 
 
 class Cli(unittest.TestCase):
@@ -198,6 +244,18 @@ class Cli(unittest.TestCase):
     def test_fail_on_never(self):
         code, _ = self.run_cli(os.path.join(FIXTURES, "generic.html"), "--fail-on", "never")
         self.assertEqual(code, 0)
+
+    def test_ignore_rules(self):
+        fixture = os.path.join(FIXTURES, "generic.html")
+        code, output = self.run_cli(fixture, "--ignore", "gradient-text,focus-removed,hue-sprawl", "--json")
+        found = {item["rule"] for item in json.loads(output)}
+        self.assertEqual(code, 0)
+        self.assertFalse(found & {"gradient-text", "focus-removed", "hue-sprawl"})
+        self.assertIn("gradient", found)
+
+    def test_unknown_ignored_rule_is_rejected(self):
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            self.run_cli(FIXTURES, "--ignore", "emojis")
 
     def test_json_output(self):
         _, output = self.run_cli(os.path.join(FIXTURES, "generic.html"), "--json", "--min-severity", "error")
@@ -234,11 +292,18 @@ class References(unittest.TestCase):
             with self.subTest(rule=rule_id):
                 self.assertIn(f"`{rule_id}`", tells)
 
+    def test_app_type_flags_are_real_rules(self):
+        with open(os.path.join(SKILL, "references", "app-types.md"), encoding="utf-8") as handle:
+            flags = re.findall(r"--ignore ([\w,-]+)", handle.read())
+        ids = {rule.id for rule in scan_tells.RULES + [scan_tells.FOCUS_REMOVED]} | set(scan_tells.PROJECT_RULES)
+        self.assertTrue(flags)
+        for flag in flags:
+            self.assertEqual(set(flag.split(",")) - ids, set())
+
     def test_skill_md_links_resolve(self):
-        import re
         with open(os.path.join(SKILL, "SKILL.md"), encoding="utf-8") as handle:
             text = handle.read()
-        for path in set(re.findall(r"`((?:references|assets|scripts)/[\w./-]+?\.(?:md|css|py))`", text)):
+        for path in set(re.findall(r"`((?:references|assets|scripts)/[\w./-]+?\.(?:md|css|ts|py))`", text)):
             with self.subTest(path=path):
                 self.assertTrue(os.path.isfile(os.path.join(SKILL, path)))
 

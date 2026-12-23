@@ -5,10 +5,11 @@ Part of the anti-generic-ui skill. Finds tells that a pattern can catch:
 gradients, default purples, emoji in UI text, filler copy, removed focus
 rings, heavy shadows, off-scale spacing and token sprawl. It cannot judge
 hierarchy or taste; use references/tells.md for the rest.
+Reads web files and React Native styles, not Swift, Kotlin or Dart.
 
 Usage:
     python scan_tells.py PATH [PATH ...] [--json] [--min-severity LEVEL]
-                         [--fail-on LEVEL] [--list-rules]
+                         [--fail-on LEVEL] [--ignore RULE[,RULE]] [--list-rules]
 
 Suppress a finding with a comment on the same line:
     anti-generic-ui: ignore            (all rules on this line)
@@ -48,6 +49,8 @@ IGNORE_LINE = re.compile(
 )
 IGNORE_FILE = re.compile(r"anti-generic-ui:\s*ignore-file", re.I)
 CUSTOM_PROPERTY = re.compile(r"^\s*--[\w-]+\s*:")
+# React Native has no custom properties, so its token definitions are recognized by file name.
+TOKEN_FILE = re.compile(r"^(?:tokens(?:\.native)?|theme|colors)\.(?:js|ts)x?$", re.I)
 
 CHROMATIC = (
     "red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|"
@@ -79,6 +82,10 @@ SPACING_PROPERTY = re.compile(
 TW_ARBITRARY_SPACING = re.compile(
     r"(?<![\w-])-?(?:p|px|py|pt|pr|pb|pl|ps|pe|m|mx|my|mt|mr|mb|ml|ms|me|gap|gap-x|"
     r"gap-y|space-x|space-y|inset|top|right|bottom|left)-\[(\d+(?:\.\d+)?)px\]"
+)
+RN_SPACING = re.compile(
+    r"\b(?:(?:margin|padding)(?:Top|Bottom|Left|Right|Start|End|Horizontal|Vertical)?|gap|rowGap|columnGap)"
+    r"\s*:\s*-?(\d+(?:\.\d+)?)\s*(?=[,}]|$)"
 )
 PX_VALUE = re.compile(r"(?<![\w.#-])(\d+(?:\.\d+)?)px")
 
@@ -132,7 +139,7 @@ def _off_scale(values: Iterable[str]) -> bool:
 
 
 def _off_scale_spacing(line: str) -> bool:
-    if _off_scale(TW_ARBITRARY_SPACING.findall(line)):
+    if _off_scale(TW_ARBITRARY_SPACING.findall(line) + RN_SPACING.findall(line)):
         return True
     for declaration in SPACING_PROPERTY.findall(line):
         if _off_scale(PX_VALUE.findall(declaration)):
@@ -163,7 +170,7 @@ RULES: List[Rule] = [
         "references/foundations.md#color",
         re.compile(
             r"(?:linear|radial|conic)-gradient\(|(?<![\w-])bg-gradient-to-[a-z]+\b|"
-            r"(?<![\w-])bg-(?:linear|radial|conic)-(?:to-)?[a-z0-9]+\b"
+            r"(?<![\w-])bg-(?:linear|radial|conic)-(?:to-)?[a-z0-9]+\b|<(?:Linear|Radial)Gradient\b"
         ),
     ),
     Rule(
@@ -197,7 +204,10 @@ RULES: List[Rule] = [
         "heavy-shadow", "warn",
         "Large shadow. Shadows only on floating layers (menus, popovers, modals); static cards get a hairline.",
         "references/foundations.md#surfaces-radius-and-elevation",
-        re.compile(r"(?<![\w-])(?:drop-)?shadow-(?:lg|xl|2xl)\b"),
+        re.compile(
+            r"(?<![\w-])(?:drop-)?shadow-(?:lg|xl|2xl)\b|"
+            r"\belevation\s*:\s*(?:[6-9]|1\d|2[0-4])\s*(?=[,}]|$)"  # Android's scale ends at 24
+        ),
     ),
     Rule(
         "big-radius", "info",
@@ -267,10 +277,17 @@ RULES: List[Rule] = [
         "Pure black background. Use a deep tinted neutral.",
         "references/foundations.md#color",
         re.compile(
+            r"backgroundColor\s*:\s*[\"'](?:#000(?:000)?|black)[\"']|"
             r"background(?:-color)?\s*:\s*(?:#000(?:000)?\b|black\b|rgb\(\s*0\s*,?\s*0\s*,?\s*0\s*\))|"
             r"(?<![\w-])bg-black\b(?!/)",
             re.I,
         ),
+    ),
+    Rule(
+        "font-scaling-off", "error",
+        "Text ignores the system font size. Fix the layout, or cap one label with maxFontSizeMultiplier.",
+        "references/patterns/mobile.md#react-native-and-expo",
+        re.compile(r"\ballowFontScaling\s*[=:]\s*\{?\s*false\b"),
     ),
 ]
 
@@ -292,11 +309,21 @@ LIMITS = {"hex": 12, "hues": 4, "font_sizes": 8, "radii": 4}
 
 HEX = re.compile(r"#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b")
 TW_HUE = re.compile(rf"(?<![\w-])(?:{TW_COLOR_PREFIX})-({CHROMATIC})-{TW_SHADE}\b")
+RN_FONT_SIZE = re.compile(r"\bfontSize\s*:\s*(\d+(?:\.\d+)?)\s*(?=[,}]|$)")
+RN_RADIUS = re.compile(r"\bborderRadius\s*:\s*(\d{1,2}(?:\.\d+)?)\s*(?=[,}]|$)")  # 100+ is a pill
 CSS_FONT_SIZE = re.compile(r"font-size\s*:\s*([\d.]+(?:px|rem|em))", re.I)
 TW_FONT_SIZE = re.compile(r"(?<![\w-])text-(xs|sm|base|lg|[2-9]?xl|\[[\d.]+(?:px|rem)\])(?![\w-])")
 CSS_RADIUS = re.compile(r"border-radius\s*:\s*([^;}{]+)", re.I)
 TW_RADIUS = re.compile(r"(?<![\w-])rounded(?:-(none|sm|md|lg|[2-3]?xl|full|\[[^\]]+\]))?(?![\w-])")
-ANIMATION = re.compile(r"@keyframes|(?<![\w-])animation\s*:|(?<![\w-])animate-(?!none)[a-z]", re.I)
+ANIMATION = re.compile(
+    r"@keyframes|(?<![\w-])animation\s*:|(?<![\w-])animate-(?!none)[a-z]|"
+    # Reanimated follows the system's reduced-motion setting by default; core Animated does not
+    r"\bAnimated\.(?:timing|spring|loop)\(",
+    re.I,
+)
+REDUCED_MOTION = re.compile(
+    r"prefers-reduced-motion|motion-reduce|motion-safe|isReduceMotionEnabled|useReducedMotion"
+)
 
 
 def _normalize_hex(value: str) -> str:
@@ -322,6 +349,8 @@ def _collect_stats(line: str, stats: ProjectStats) -> None:
     stats.hex_colors.update(_normalize_hex(h) for h in HEX.findall(line))
     stats.tw_hues.update(TW_HUE.findall(line))
     stats.font_sizes.update(CSS_FONT_SIZE.findall(line))
+    stats.font_sizes.update("rn:" + size for size in RN_FONT_SIZE.findall(line))
+    stats.radii.update("rn:" + size for size in RN_RADIUS.findall(line) if float(size) > 0)
     stats.font_sizes.update("tw:" + size for size in TW_FONT_SIZE.findall(line))
     for value in CSS_RADIUS.findall(line):
         if "var(" not in value:
@@ -338,11 +367,12 @@ def scan_text(text: str, path: str, stats: Optional[ProjectStats] = None) -> Lis
     findings: List[Finding] = []
     has_focus_visible = "focus-visible" in text
     if stats is not None:
-        if "prefers-reduced-motion" in text or "motion-reduce" in text or "motion-safe" in text:
+        if REDUCED_MOTION.search(text):
             stats.has_reduced_motion = True
         if ANIMATION.search(text):
             stats.animated_files.append(path)
 
+    is_token_file = bool(TOKEN_FILE.match(os.path.basename(path)))
     rules = RULES if has_focus_visible else RULES + [FOCUS_REMOVED]
     for number, line in enumerate(text.splitlines(), start=1):
         ignored = _line_ignores(line)
@@ -359,7 +389,7 @@ def scan_text(text: str, path: str, stats: Optional[ProjectStats] = None) -> Lis
                 rule.id, rule.severity, rule.message, rule.ref, path,
                 number, column, snippet.strip()[:80],
             ))
-        if stats is not None:
+        if stats is not None and not is_token_file:
             _collect_stats(line, stats)
     return findings
 
@@ -389,7 +419,7 @@ def project_findings(stats: ProjectStats) -> List[Finding]:
             "Use one radius family.")
     if stats.animated_files and not stats.has_reduced_motion:
         add("no-reduced-motion",
-            f"Animations in {len(stats.animated_files)} file(s) but no prefers-reduced-motion "
+            f"Animations in {len(stats.animated_files)} file(s) but no reduced-motion "
             "handling anywhere.")
     return found
 
@@ -465,6 +495,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                         help="Hide findings below this severity (default: info)")
     parser.add_argument("--fail-on", choices=SEVERITIES + ("never",), default="error",
                         help="Exit 1 if a finding is at or above this severity (default: error)")
+    parser.add_argument("--ignore", default="", metavar="RULE[,RULE]",
+                        help="Rules to turn off, for app types that relax them (references/app-types.md)")
     parser.add_argument("--list-rules", action="store_true", help="List rules and exit")
     args = parser.parse_args(argv)
 
@@ -480,8 +512,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     if missing:
         parser.error("not found: " + ", ".join(missing))
 
+    skipped = {rule_id.strip() for rule_id in args.ignore.split(",") if rule_id.strip()}
+    unknown = skipped - {rule.id for rule in RULES + [FOCUS_REMOVED]} - set(PROJECT_RULES)
+    if unknown:
+        parser.error("unknown rule: " + ", ".join(sorted(unknown)))
+
     floor = SEVERITY_RANK[args.min_severity]
-    findings = [f for f in scan_paths(args.paths) if SEVERITY_RANK[f.severity] >= floor]
+    findings = [f for f in scan_paths(args.paths) if SEVERITY_RANK[f.severity] >= floor and f.rule not in skipped]
 
     if args.json:
         print(json.dumps([asdict(f) for f in findings], indent=2, ensure_ascii=False))

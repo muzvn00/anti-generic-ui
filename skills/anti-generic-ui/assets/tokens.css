@@ -16,12 +16,12 @@
   --line: #e4e2dc;        /* hairlines and borders */
   --text: #1b1b1a;        /* primary text */
   --text-2: #6b6a65;      /* secondary text, labels */
-  --text-3: #9b9a94;      /* tertiary text, placeholders, disabled */
+  --text-3: #9b9a94;      /* disabled and decoration only: too light to read */
   --accent: #1b1b1a;      /* the one accent: primary button, selection */
   --accent-text: #ffffff; /* text on the accent */
-  --ok: #4f7a5a;          /* status: done, healthy, positive change */
-  --warn: #a0702a;        /* status: needs attention, in review */
-  --bad: #b4533c;         /* status: failed, negative change */
+  --ok: #486f52;          /* status: done, healthy, positive change */
+  --warn: #875d20;        /* status: needs attention, in review */
+  --bad: #a64a34;         /* status: failed, negative change */
   --focus: #1b1b1a;       /* focus ring */
 
   /* Type: one family + mono, a scale with visible jumps */

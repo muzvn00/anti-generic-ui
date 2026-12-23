@@ -2,6 +2,8 @@
 
 Signs that a UI was generated with defaults. Go through this list during the fix pass. Items marked with a `rule` are also flagged by `scripts/scan_tells.py`; the rest need your eyes.
 
+The list assumes a work tool. In a playful app, emoji, bounce and more color can be deliberate; see `app-types.md`.
+
 ## Color and decoration
 - [ ] Purple, violet or indigo gradients; gradient headers and banners — `gradient`
 - [ ] Gradient text — `gradient-text`
@@ -45,6 +47,13 @@ Signs that a UI was generated with defaults. Go through this list during the fix
 - [ ] Edit and delete icon columns on every table row
 - [ ] Initials in rainbow circles; gradient coin or app placeholders instead of real logos
 - [ ] Gradient area chart fills (the "purple flood")
+
+## Mobile
+- [ ] Text that ignores the system font size — `font-scaling-off`
+- [ ] A web dashboard on a phone: hamburger menu, 2×2 stat cards, gradient header
+- [ ] Main action in a top corner; touch targets under 44pt / 48dp
+- [ ] Content under the notch or the gesture bar; keyboard covering the field
+- [ ] A three-slide onboarding carousel before anything useful
 
 ## Craft
 - [ ] Focus outline removed without a replacement — `focus-removed`

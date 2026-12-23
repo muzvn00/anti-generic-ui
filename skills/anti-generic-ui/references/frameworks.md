@@ -1,4 +1,4 @@
-# Frameworks: Tailwind, shadcn/ui and plain CSS
+# Frameworks: Tailwind, shadcn/ui, plain CSS and React Native
 
 **Why**: the generic look is mostly the framework defaults. Override the theme once, at the token level, and components follow.
 
@@ -66,6 +66,29 @@ shadcn apps look alike because they keep the default tokens. Change them in the 
 - Fonts → the direction's families via `--font-sans` / `--font-mono`.
 - Remove `shadow-sm`/`shadow` from `Card` if the direction separates with hairlines.
 - Prefer `ToggleGroup` / `Tabs` over `Select` for 2–5 options.
+
+## React Native and Expo
+
+Copy `assets/tokens.native.ts` into the project as `tokens.ts` and fill in the direction's values. Colors come from a hook so dark mode works; the rest are constants.
+
+```tsx
+const c = useColors();
+
+<Pressable
+  accessibilityRole="button"
+  onPress={onPress}
+  style={({ pressed }) => ({
+    minHeight: touch,
+    paddingHorizontal: space.lg,
+    justifyContent: "center",
+    backgroundColor: pressed ? c.surface2 : c.surface,
+  })}
+>
+  <Text style={[type.body, { color: c.text }]}>Log a run</Text>
+</Pressable>
+```
+
+With NativeWind, put the same values in the Tailwind config as above and avoid the default palette. With React Native Paper, Tamagui or Gluestack, set the theme from the tokens before building screens. For how the screens should behave, read `patterns/mobile.md`.
 
 ## Component libraries in general (MUI, Chakra, Mantine, Radix Themes)
 
