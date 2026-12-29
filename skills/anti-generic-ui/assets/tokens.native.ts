@@ -5,38 +5,39 @@
  * chosen direction's (see references/directions.md). Styles should use only
  * these values: no raw hex, sizes or shadows in components.
  *
- * Defaults are the "Quiet ink tool" direction, matching tokens.css.
+ * The colors are a gray placeholder matching tokens.css, not a design.
+ * scan_tells.py reports them as `starter-tokens` if they ship unchanged.
  * Expo: set "userInterfaceStyle": "automatic" in app.json for dark mode.
  */
 
 import { Platform, useColorScheme } from "react-native";
 
 const light = {
-  bg: "#f7f6f3", // screen
+  bg: "#f2f3f3", // screen
   surface: "#ffffff", // sheets, inputs, the one card
-  surface2: "#efeeea", // background step: pressed, selected, wells
-  line: "#e4e2dc", // hairlines
-  text: "#1b1b1a",
-  text2: "#6b6a65", // secondary text, labels
-  text3: "#9b9a94", // disabled and decoration only: too light to read
-  accent: "#1b1b1a", // primary button, selection, active tab
+  surface2: "#e7e9e9", // background step: pressed, selected, wells
+  line: "#d9dcdc", // hairlines
+  text: "#2b2d2e",
+  text2: "#5c6162", // secondary text, labels
+  text3: "#979c9d", // disabled and decoration only: too light to read
+  accent: "#2b2d2e", // primary button, selection, active tab
   accentText: "#ffffff",
-  ok: "#486f52", // status only
-  warn: "#875d20",
-  bad: "#a64a34",
+  ok: "#2e6b4a", // status only
+  warn: "#7a5510",
+  bad: "#a33a30",
 };
 
 // Dark: surfaces get lighter as they rise; the accent inverts
 const dark: typeof light = {
-  bg: "#161615",
-  surface: "#1e1e1d",
-  surface2: "#2a2a28",
-  line: "#333331",
-  text: "#ecebe6",
-  text2: "#a3a29c",
-  text3: "#6f6e69",
-  accent: "#f1efe7",
-  accentText: "#161615",
+  bg: "#17191a",
+  surface: "#1f2223",
+  surface2: "#2a2e2f",
+  line: "#363b3c",
+  text: "#e8eaea",
+  text2: "#a2a8a9",
+  text3: "#6e7475",
+  accent: "#eceeee",
+  accentText: "#17191a",
   ok: "#8fbf9a",
   warn: "#d6ab63",
   bad: "#e38a72",

@@ -2,9 +2,10 @@
 """Scan UI source files for mechanical signs of generic, AI-generated UI.
 
 Part of the anti-generic-ui skill. Finds tells that a pattern can catch:
-gradients, default purples, emoji in UI text, filler copy, removed focus
-rings, heavy shadows, off-scale spacing and token sprawl. It cannot judge
-hierarchy or taste; use references/tells.md for the rest.
+gradients, default purples, the cream-and-serif look, default fonts, emoji in
+UI text, filler copy, removed focus rings, heavy shadows, off-scale spacing
+and token sprawl. It cannot judge hierarchy or taste; run audit_page.js on
+the rendered page and use references/tells.md for the rest.
 Reads web files and React Native styles, not Swift, Kotlin or Dart.
 
 Usage:
@@ -24,6 +25,7 @@ Requires Python 3.8+, standard library only.
 from __future__ import annotations
 
 import argparse
+import colorsys
 import json
 import os
 import re
@@ -74,6 +76,16 @@ DEFAULT_PURPLE_HEX = (
     "6366f1|4f46e5|4338ca|818cf8|8b5cf6|7c3aed|6d28d9|a78bfa|"
     "a855f7|9333ea|7e22ce|c084fc|d946ef|c026d3"
 )
+
+# The same hues in hsl() and oklch(), and in shadcn's bare "262 83% 58%" form.
+DEFAULT_PURPLE_FUNCTION = (
+    r"hsla?\(\s*(?:23[5-9]|2[4-8]\d)(?:\.\d+)?(?:deg)?[\s,]+(?:[5-9]\d|100)(?:\.\d+)?%|"
+    r"oklch\(\s*[\d.]+%?\s+0?\.[1-3]\d*\s+(?:2[7-9]\d|30\d)|"
+    r"--[\w-]+\s*:\s*(?:23[5-9]|2[4-8]\d)(?:\.\d+)?\s+(?:[5-9]\d|100)(?:\.\d+)?%\s+\d"
+)
+
+DEFAULT_SERIFS = r"Fraunces|Instrument[ _]Serif|Playfair[ _]Display|Newsreader|Cormorant(?:[ _]Garamond)?|DM[ _]Serif[ _]Display"
+DEFAULT_SANS = r"Inter|Geist|Space[ _]Grotesk|Poppins|Plus[ _]Jakarta[ _]Sans"
 
 CLASS_ATTR = re.compile(r"\bclass(?:Name)?\s*=\s*\{?\s*[`\"']([^`\"']*)")
 SPACING_PROPERTY = re.compile(
@@ -128,6 +140,9 @@ class ProjectStats:
     radii: Set[str] = field(default_factory=set)
     animated_files: List[str] = field(default_factory=list)
     has_reduced_motion: bool = False
+    cream_page: bool = False
+    default_serif: bool = False
+    clay_accent: bool = False
 
 
 def _off_scale(values: Iterable[str]) -> bool:
@@ -185,7 +200,7 @@ RULES: List[Rule] = [
         "references/directions.md",
         re.compile(
             rf"(?<![\w-])(?:{TW_COLOR_PREFIX})-(?:indigo|violet|purple|fuchsia)-{TW_SHADE}\b|"
-            rf"#(?:{DEFAULT_PURPLE_HEX})\b",
+            rf"#(?:{DEFAULT_PURPLE_HEX})\b|{DEFAULT_PURPLE_FUNCTION}",
             re.I,
         ),
     ),
@@ -206,6 +221,8 @@ RULES: List[Rule] = [
         "references/foundations.md#surfaces-radius-and-elevation",
         re.compile(
             r"(?<![\w-])(?:drop-)?shadow-(?:lg|xl|2xl)\b|"
+            # a blur of 24px or more written directly on an element, not in a token
+            r"(?<![\w-])box-shadow\s*:[^;{}]*?-?\d+(?:px)?\s+-?\d+(?:px)?\s+(?:2[4-9]|[3-9]\d|\d{3})px|"
             r"\belevation\s*:\s*(?:[6-9]|1\d|2[0-4])\s*(?=[,}]|$)"  # Android's scale ends at 24
         ),
     ),
@@ -213,7 +230,7 @@ RULES: List[Rule] = [
         "big-radius", "info",
         "Oversized radius. Use the direction's radius scale; nested radius = outer - padding.",
         "references/foundations.md#surfaces-radius-and-elevation",
-        re.compile(r"(?<![\w-])rounded-(?:2xl|3xl)\b"),
+        re.compile(r"(?<![\w-])rounded-(?:2xl|3xl)\b|(?<![\w-])border-radius\s*:\s*(?:2[4-9]|[3-9]\d)px"),
     ),
     Rule(
         "emoji-in-ui", "warn",
@@ -235,7 +252,8 @@ RULES: List[Rule] = [
             r"\b(?:unlock (?:your|the)|seamless(?:ly)?|supercharge[sd]?|elevate your|"
             r"all-in-one|next-gen(?:eration)?|revolutioni[sz]e|empower(?:s|ing)?|"
             r"effortless(?:ly)?|game[- ]?changer|crush(?:ing)? it|cutting-edge|"
-            r"world-class|best-in-class|at your fingertips|let'?s go)\b",
+            r"world-class|best-in-class|at your fingertips|let'?s go|reimagined|"
+            r"built for the way you|say goodbye to|not just an? [^.<]{2,40}[.,;—–-]+ ?it'?s)\b",
             re.I,
         ),
     ),
@@ -259,6 +277,45 @@ RULES: List[Rule] = [
         "Icon or initials in a colored circle. Delete it, or use a real face or logo.",
         "references/foundations.md#icons-and-imagery",
         check=_icon_circle,
+    ),
+    Rule(
+        "default-font", "info",
+        "Font that generated pages reach for first. Keep it only if you can say why it fits this product.",
+        "references/foundations.md#typography",
+        re.compile(
+            rf"(?:font-family|--[\w-]*(?:font|display|serif|sans|heading|body)[\w-]*)\s*:\s*[\"']?(?:{DEFAULT_SERIFS}|{DEFAULT_SANS})\b(?![ _][A-Z])|"
+            rf"import\s*\{{[^}}]*\b(?:{DEFAULT_SERIFS}|{DEFAULT_SANS})\b(?!_)[^}}]*\}}\s*from\s*[\"']next/font/google"
+        ),
+    ),
+    Rule(
+        "starter-tokens", "warn",
+        "The placeholder palette from assets/ is still in use. Replace it with the direction's values.",
+        "references/directions.md#derive-it-from-the-product",
+        re.compile(r"(?:--accent|\baccent)\s*:\s*[\"']?#2b2d2e\b", re.I),
+    ),
+    Rule(
+        "side-stripe", "info",
+        "Colored stripe down one side. Use a background step, or the status as text with a dot.",
+        "references/foundations.md#surfaces-radius-and-elevation",
+        re.compile(
+            r"(?<![\w-])border-(?:left|right|inline-start|inline-end)\s*:\s*(?:[3-9]|1\d)px\s+solid\b|"
+            r"(?<![\w-])border-[lrse]-(?:4|8)(?![\w-])"
+        ),
+    ),
+    Rule(
+        "hover-lift", "info",
+        "Rises or grows on hover. Change the background or border; keep movement for things that move.",
+        "references/foundations.md#motion",
+        re.compile(
+            r"(?<![\w-])(?:group-)?hover:(?:-translate-y-|scale-1)[\w.\[\]]+|"
+            r":hover[^{]*\{[^}]*transform\s*:\s*(?:translateY\(\s*-|scale\(\s*1\.)"
+        ),
+    ),
+    Rule(
+        "fake-window", "info",
+        "Drawn window buttons. Show the real product, or its output, without the frame.",
+        "references/patterns/landing-page.md#the-hero",
+        re.compile(r"#(?:ff5f5[67]|febc2e|ffbd2e|28c840|27c93f)\b", re.I),
     ),
     Rule(
         "attention-animation", "warn",
@@ -303,12 +360,18 @@ PROJECT_RULES = {
     "hue-sprawl": ("info", "references/foundations.md#color"),
     "font-size-sprawl": ("warn", "references/foundations.md#typography"),
     "radius-sprawl": ("info", "references/foundations.md#surfaces-radius-and-elevation"),
+    "default-editorial": ("warn", "references/directions.md#house-looks-the-defaults-to-avoid"),
     "no-reduced-motion": ("info", "references/accessibility-and-rtl.md#accessibility"),
 }
 LIMITS = {"hex": 12, "hues": 4, "font_sizes": 8, "radii": 4}
 
 HEX = re.compile(r"#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b")
 TW_HUE = re.compile(rf"(?<![\w-])(?:{TW_COLOR_PREFIX})-({CHROMATIC})-{TW_SHADE}\b")
+COLOR_FUNCTION = re.compile(r"\b(?:hsla?|oklch|oklab|lch|lab)\(\s*[^)v]+\)", re.I)  # "v": skip var()
+PAGE_COLOR = re.compile(r"(?:--(?:color-)?(?:bg|background|paper|page|canvas|cream)|\bbg)\s*:\s*[\"']?(#[0-9a-f]{6})\b", re.I)
+BODY_COLOR = re.compile(r"\b(?:body|html)\b[^{}]*\{[^}]*?background(?:-color)?\s*:\s*(#[0-9a-f]{6})\b", re.I)
+ACCENT_COLOR = re.compile(r"(?:--(?:color-)?(?:accent|primary|brand)|\baccent)\s*:\s*[\"']?(#[0-9a-f]{6})\b", re.I)
+DEFAULT_SERIF = re.compile(rf"\b(?:{DEFAULT_SERIFS})\b")
 RN_FONT_SIZE = re.compile(r"\bfontSize\s*:\s*(\d+(?:\.\d+)?)\s*(?=[,}]|$)")
 RN_RADIUS = re.compile(r"\bborderRadius\s*:\s*(\d{1,2}(?:\.\d+)?)\s*(?=[,}]|$)")  # 100+ is a pill
 CSS_FONT_SIZE = re.compile(r"font-size\s*:\s*([\d.]+(?:px|rem|em))", re.I)
@@ -333,6 +396,25 @@ def _normalize_hex(value: str) -> str:
     return value
 
 
+def _hls(value: str):
+    red, green, blue = (int(value.lstrip("#")[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    hue, light, saturation = colorsys.rgb_to_hls(red, green, blue)
+    return hue * 360, light, saturation
+
+
+def _collect_look(text: str, stats: ProjectStats) -> None:
+    for value in PAGE_COLOR.findall(text) + BODY_COLOR.findall(text):
+        hue, light, saturation = _hls(value)
+        if 25 <= hue <= 65 and light > 0.86 and saturation > 0.12:
+            stats.cream_page = True
+    for value in ACCENT_COLOR.findall(text):
+        hue, light, saturation = _hls(value)
+        if 8 <= hue <= 32 and saturation > 0.4 and 0.2 < light < 0.8:
+            stats.clay_accent = True
+    if DEFAULT_SERIF.search(text):
+        stats.default_serif = True
+
+
 def _line_ignores(line: str) -> Optional[Set[str]]:
     """Return None if nothing is ignored, an empty set for all rules, or the rule ids."""
     found = IGNORE_LINE.search(line)
@@ -347,6 +429,7 @@ def _collect_stats(line: str, stats: ProjectStats) -> None:
     if CUSTOM_PROPERTY.match(line):
         return  # token definitions are the system, not sprawl
     stats.hex_colors.update(_normalize_hex(h) for h in HEX.findall(line))
+    stats.hex_colors.update(re.sub(r"\s+", "", color.lower()) for color in COLOR_FUNCTION.findall(line))
     stats.tw_hues.update(TW_HUE.findall(line))
     stats.font_sizes.update(CSS_FONT_SIZE.findall(line))
     stats.font_sizes.update("rn:" + size for size in RN_FONT_SIZE.findall(line))
@@ -371,6 +454,7 @@ def scan_text(text: str, path: str, stats: Optional[ProjectStats] = None) -> Lis
             stats.has_reduced_motion = True
         if ANIMATION.search(text):
             stats.animated_files.append(path)
+        _collect_look(text, stats)
 
     is_token_file = bool(TOKEN_FILE.match(os.path.basename(path)))
     rules = RULES if has_focus_visible else RULES + [FOCUS_REMOVED]
@@ -403,7 +487,7 @@ def project_findings(stats: ProjectStats) -> List[Finding]:
 
     if len(stats.hex_colors) > LIMITS["hex"]:
         add("color-sprawl",
-            f"{len(stats.hex_colors)} distinct hex colors outside token definitions "
+            f"{len(stats.hex_colors)} distinct colors outside token definitions "
             f"(aim for <= {LIMITS['hex']}). Move colors into tokens.")
     if len(stats.tw_hues) > LIMITS["hues"]:
         add("hue-sprawl",
@@ -417,6 +501,12 @@ def project_findings(stats: ProjectStats) -> List[Finding]:
         add("radius-sprawl",
             f"{len(stats.radii)} distinct radius values (aim for <= {LIMITS['radii']}). "
             "Use one radius family.")
+    if stats.cream_page and (stats.default_serif or stats.clay_accent):
+        parts = ["cream page"]
+        parts += ["one of the usual display serifs"] if stats.default_serif else []
+        parts += ["terracotta or orange accent"] if stats.clay_accent else []
+        add("default-editorial",
+            f"The second default look: {' + '.join(parts)}. Keep it only if the product or the user asked for it.")
     if stats.animated_files and not stats.has_reduced_motion:
         add("no-reduced-motion",
             f"Animations in {len(stats.animated_files)} file(s) but no reduced-motion "
@@ -457,7 +547,7 @@ def scan_paths(paths: Iterable[str]) -> List[Finding]:
 
 def format_text(findings: List[Finding]) -> str:
     if not findings:
-        return "No mechanical tells found. Still check hierarchy and signature details by eye (references/tells.md)."
+        return "No mechanical tells found. Now run audit_page.js on the rendered page and check hierarchy by eye (references/tells.md)."
     lines: List[str] = []
     current = None
     for item in findings:

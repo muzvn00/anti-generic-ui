@@ -60,7 +60,7 @@ module.exports = {
 
 shadcn apps look alike because they keep the default tokens. Change them in the global CSS:
 
-- `--primary` / `--primary-foreground` → the direction's accent (often ink).
+- `--primary` / `--primary-foreground` → the direction's accent.
 - `--radius` → the direction's base radius.
 - `--background`, `--card`, `--muted`, `--border` → the tinted neutral ramp.
 - Fonts → the direction's families via `--font-sans` / `--font-mono`.

@@ -10,7 +10,7 @@ A sidebar is where a product most often looks generic, and where it can most che
    - a primary action with its shortcut (`+ Create audio  ⌘N`),
    - a segmented scope (Hiring / People / Reports).
 3. **Main nav**: keyline icon (20px), label, muted count right-aligned in tabular figures. The active item is a background step, not an accent pill. A badge only when something needs action (unread, due, low stock).
-4. **Sections** with a small mono overline (`LINKED FILES`, `LOW STOCK`, `RECENT RUNS`) and at most one trailing action (+, ⋯, filter, chevron).
+4. **Sections** with a small muted label in the UI font ("Linked files", "Low stock", "Recent runs") and at most one trailing action (+, ⋯, filter, chevron).
 5. **One domain module**: the sidebar's signature detail (see below).
 6. **Bottom-anchored**: one "now" card above the identity row. A flexible spacer pushes them down.
 7. **Identity row**: avatar, name, role, and a switcher chevron or settings icon. Optional overlapping avatars of teammates.
@@ -43,6 +43,6 @@ One white surface with a hairline border (and at most a very soft shadow) pinned
 - **Integration logos in real color** are the sidebar's color. Everything else is neutral.
 - **Avatars** from one consistent set (photos or one illustration style).
 - **Counts** are muted; only counts that need action are badges, and each meaning has one badge style (e.g. dark chip = unread, amber chip = due).
-- **Overlines** in mono, small, tracked, muted.
+- **Section labels** in sentence case, small and muted. Not tracked uppercase mono.
 - **Variants**: fully light; fully dark (surfaces lighter as they rise, inverted primary button); dark icon rail + light panel; dark header band + light body.
 - **Collapsed state**: icons only, counts as small dots, tooltips with the label and the shortcut.

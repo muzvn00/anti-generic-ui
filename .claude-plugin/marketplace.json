@@ -7,7 +7,7 @@
     {
       "name": "anti-generic-ui",
       "source": "./",
-      "description": "Stops Claude from shipping generic AI-looking UI: a design workflow, direction catalog, ordered fix pass, signature details and a scanner for mechanical tells."
+      "description": "Stops Claude from shipping generic AI-looking UI: derives the direction from the product, avoids both default AI looks, and checks the source code and the rendered page."
     }
   ]
 }

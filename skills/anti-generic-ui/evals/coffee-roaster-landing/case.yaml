@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: coffee-roaster-landing
+expected_outcome: |
+  index.html is a landing page whose layout, color and type come from this
+  roaster's own work (roast days, lots, sacks, order cut-offs). It avoids both
+  default looks: indigo SaaS, and cream page + serif headline + terracotta.
+  Facts from the prompt are used exactly and nothing else is invented as fact.

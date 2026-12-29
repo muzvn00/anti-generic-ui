@@ -8,6 +8,8 @@ For a tell a pattern can catch:
 2. Add positive and negative examples to `tests/test_scan_tells.py`.
 3. Add the tell with its rule id to `skills/anti-generic-ui/references/tells.md`.
 
+For a tell that shows only in the rendered page, add it to `skills/anti-generic-ui/scripts/audit_page.js`, make `tests/fixtures/rendered-generic.html` trigger it, and list it in `tells.md`.
+
 For a tell that needs judgment, add it to `references/tells.md` and the relevant reference file, and say where you keep seeing it.
 
 Before you open a pull request, run:
@@ -15,3 +17,5 @@ Before you open a pull request, run:
 ```bash
 python -m unittest discover -s tests -v
 ```
+
+The page audit tests are skipped without Chrome or Chromium.

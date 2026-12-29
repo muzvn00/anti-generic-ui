@@ -53,6 +53,35 @@ class LineRules(unittest.TestCase):
         self.assertClean("default-purple", '<a class="bg-accent">', "color: #6366f2;",
                          '<a class="bg-indigo">')
 
+    def test_default_purple_functions(self):
+        self.assertFlags("default-purple", "color: hsl(262 83% 58%);", "color: hsla(250, 90%, 60%, .5);",
+                         "--primary: oklch(0.55 0.22 285);", "--primary: 262.1 83.3% 57.8%;")
+        self.assertClean("default-purple", "color: hsl(210 40% 20%);", "color: hsl(260 8% 40%);",
+                         "--line: oklch(0.9 0.01 285);", "--ratio: 250 100;")
+
+    def test_default_font(self):
+        self.assertFlags("default-font", 'font-family: "Inter", sans-serif;', "--font-display: 'Instrument Serif', serif;",
+                         'import { Space_Grotesk } from "next/font/google";')
+        self.assertClean("default-font", 'font-family: "Inter Tight", sans-serif;', "font-family: Overpass, Inter;",
+                         "<p>Inter-office mail</p>")
+
+    def test_starter_tokens(self):
+        self.assertFlags("starter-tokens", "--accent: #2b2d2e;", 'accent: "#2b2d2e",')
+        self.assertClean("starter-tokens", "--accent: #0f4c45;", "color: #2b2d2e;")
+
+    def test_side_stripe(self):
+        self.assertFlags("side-stripe", "border-left: 4px solid var(--accent);", '<div class="border-l-4">')
+        self.assertClean("side-stripe", "border-left: 1px solid var(--line);", '<div class="border-l">')
+
+    def test_hover_lift(self):
+        self.assertFlags("hover-lift", '<a class="hover:-translate-y-1">', '<a class="hover:scale-105">',
+                         ".card:hover { transform: translateY(-4px); }")
+        self.assertClean("hover-lift", '<a class="hover:bg-surface-2">', '<a class="-translate-y-1">')
+
+    def test_fake_window(self):
+        self.assertFlags("fake-window", ".dot { background: #ff5f57; }")
+        self.assertClean("fake-window", ".dot { background: #ff5f00; }")
+
     def test_glass_glow(self):
         self.assertFlags("glass-glow", '<div class="backdrop-blur-md">', "box-shadow: 0 0 40px #fff;",
                          '<div class="shadow-violet-500/50">')
@@ -60,11 +89,14 @@ class LineRules(unittest.TestCase):
 
     def test_heavy_shadow(self):
         self.assertFlags("heavy-shadow", '<div class="shadow-lg">', '<div class="md:shadow-2xl">')
-        self.assertClean("heavy-shadow", '<div class="shadow-sm">', '<div class="shadow-float">')
+        self.assertFlags("heavy-shadow", "box-shadow: 0 20px 40px rgb(0 0 0 / 0.1);",
+                         "box-shadow: 0 1px 2px #0001, 0 12px 32px -4px #0002;")
+        self.assertClean("heavy-shadow", '<div class="shadow-sm">', '<div class="shadow-float">',
+                         "box-shadow: 0 1px 3px #0002;", "--shadow-float: 0 8px 24px #0002;", "box-shadow: var(--shadow-float);")
 
     def test_big_radius(self):
-        self.assertFlags("big-radius", '<div class="rounded-2xl">')
-        self.assertClean("big-radius", '<div class="rounded-md">', '<div class="rounded-xl">')
+        self.assertFlags("big-radius", '<div class="rounded-2xl">', "border-radius: 28px;")
+        self.assertClean("big-radius", '<div class="rounded-md">', '<div class="rounded-xl">', "border-radius: 999px;")
 
     def test_emoji(self):
         self.assertFlags("emoji-in-ui", "<h1>Launch 🚀</h1>", "<span>AI ✨</span>", "<td>✅ Done</td>")
@@ -76,8 +108,8 @@ class LineRules(unittest.TestCase):
 
     def test_filler_copy(self):
         self.assertFlags("filler-copy", "<p>Supercharge your workflow</p>", "<p>A seamless, all-in-one hub</p>",
-                         "<p>Your team is crushing it</p>")
-        self.assertClean("filler-copy", "<p>Payroll for 40-person agencies</p>", "const elevated = true;")
+                         "<p>Your team is crushing it</p>", "<p>Not just a calendar. It's a system.</p>")
+        self.assertClean("filler-copy", "<p>Not just on weekdays</p>", "<p>Payroll for 40-person agencies</p>", "const elevated = true;")
 
     def test_generic_cta(self):
         self.assertFlags("generic-cta", "<button>Submit</button>", "<a> Learn more </a>",
@@ -168,6 +200,18 @@ class ProjectRules(unittest.TestCase):
         tokens = "".join(f"  --c{i}: #{i:02d}{i:02d}{i:02d};\n" for i in range(20))
         self.assertNotIn("color-sprawl", self.project(":root {\n" + tokens + "}"))
 
+    def test_color_functions_count_as_colors(self):
+        colors = "".join(f".c{i} {{ color: oklch(0.{i + 10} 0.1 20); }}\n" for i in range(13))
+        self.assertIn("color-sprawl", self.project(colors))
+
+    def test_default_editorial(self):
+        cream = ":root {\n  --bg: #f5efe6;\n"
+        self.assertIn("default-editorial", self.project(cream + '  --font-display: "Fraunces", serif;\n}'))
+        self.assertIn("default-editorial", self.project(cream + "  --accent: #b5562b;\n}"))
+        self.assertIn("default-editorial", self.project('body { background: #faf6ee; }\nh1 { font-family: "Playfair Display"; }'))
+        self.assertNotIn("default-editorial", self.project(cream + "  --accent: #0f4c45;\n}"))
+        self.assertNotIn("default-editorial", self.project(':root {\n  --bg: #eef1ea;\n  --font-display: "Fraunces", serif;\n}'))
+
     def test_font_size_sprawl(self):
         sizes = "".join(f".t{i} {{ font-size: {10 + i}px; }}\n" for i in range(9))
         self.assertIn("font-size-sprawl", self.project(sizes))
@@ -219,10 +263,11 @@ class Fixtures(unittest.TestCase):
     def test_clean_native_fixture_is_clean(self):
         self.assertEqual(scan_tells.scan_paths([os.path.join(FIXTURES, "clean-native.tsx")]), [])
 
-    def test_bundled_tokens_are_clean(self):
+    def test_bundled_tokens_only_report_themselves(self):
         for name in ("tokens.css", "tokens.native.ts"):
             with self.subTest(name=name):
-                self.assertEqual(scan_tells.scan_paths([os.path.join(SKILL, "assets", name)]), [])
+                findings = scan_tells.scan_paths([os.path.join(SKILL, "assets", name)])
+                self.assertEqual([f.rule for f in findings], ["starter-tokens"])
 
 
 class Cli(unittest.TestCase):
@@ -276,6 +321,48 @@ class Cli(unittest.TestCase):
         self.assertIn("color-sprawl", output)
 
 
+def contrast(first, second):
+    def luminance(value):
+        parts = [int(value[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        red, green, blue = [p / 12.92 if p <= 0.04045 else ((p + 0.055) / 1.055) ** 2.4 for p in parts]
+        return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+    high, low = sorted((luminance(first), luminance(second)), reverse=True)
+    return (high + 0.05) / (low + 0.05)
+
+
+class Palettes(unittest.TestCase):
+    """The catalog must be readable, and must not drift back into one look."""
+
+    @classmethod
+    def setUpClass(cls):
+        with open(os.path.join(SKILL, "references", "directions.md"), encoding="utf-8") as handle:
+            blocks = re.findall(r"^### ([^\n]+)\n.*?```css\n(.*?)```", handle.read(), re.S | re.M)
+        cls.palettes = {name: dict(re.findall(r"--([\w-]+): (#[0-9a-f]{6})", block)) for name, block in blocks}
+        with open(os.path.join(SKILL, "assets", "tokens.css"), encoding="utf-8") as handle:
+            light, dark = handle.read().split("prefers-color-scheme: dark")
+        for name, block in (("starter light", light), ("starter dark", dark)):
+            cls.palettes[name] = dict(re.findall(r"--([\w-]+): (#[0-9a-f]{6})", block))
+
+    def test_text_is_readable(self):
+        self.assertEqual(len(self.palettes), 10)
+        for name, colors in self.palettes.items():
+            pairs = [("accent-text", "accent")]
+            pairs += [(text, ground) for ground in ("bg", "surface", "surface-2")
+                      for text in ("text", "text-2", "ok", "warn", "bad")]
+            for text, ground in pairs:
+                if text in colors and ground in colors:
+                    with self.subTest(palette=name, text=text, ground=ground):
+                        self.assertGreaterEqual(contrast(colors[text], colors[ground]), 4.5)
+
+    def test_catalog_is_not_a_house_look(self):
+        for name, colors in self.palettes.items():
+            css = "".join(f"--{key}: {value};\n" for key, value in colors.items())
+            stats = scan_tells.ProjectStats()
+            rules = {f.rule for f in scan_tells.scan_text(css, "a.css", stats)}
+            with self.subTest(palette=name):
+                self.assertFalse(stats.cream_page or stats.clay_accent or "default-purple" in rules)
+
+
 class References(unittest.TestCase):
     def test_every_rule_points_to_an_existing_reference(self):
         refs = {rule.ref for rule in scan_tells.RULES + [scan_tells.FOCUS_REMOVED]}
@@ -292,6 +379,16 @@ class References(unittest.TestCase):
             with self.subTest(rule=rule_id):
                 self.assertIn(f"`{rule_id}`", tells)
 
+    def test_every_audit_rule_is_listed_in_tells_md(self):
+        with open(os.path.join(SKILL, "scripts", "audit_page.js"), encoding="utf-8") as handle:
+            ids = set(re.findall(r'\badd\("([\w-]+)"', handle.read()))
+        with open(os.path.join(SKILL, "references", "tells.md"), encoding="utf-8") as handle:
+            tells = handle.read()
+        self.assertTrue(ids)
+        for rule_id in ids:
+            with self.subTest(rule=rule_id):
+                self.assertIn(f"`{rule_id}`", tells)
+
     def test_app_type_flags_are_real_rules(self):
         with open(os.path.join(SKILL, "references", "app-types.md"), encoding="utf-8") as handle:
             flags = re.findall(r"--ignore ([\w,-]+)", handle.read())
@@ -303,7 +400,7 @@ class References(unittest.TestCase):
     def test_skill_md_links_resolve(self):
         with open(os.path.join(SKILL, "SKILL.md"), encoding="utf-8") as handle:
             text = handle.read()
-        for path in set(re.findall(r"`((?:references|assets|scripts)/[\w./-]+?\.(?:md|css|ts|py))`", text)):
+        for path in set(re.findall(r"`((?:references|assets|scripts)/[\w./-]+?\.(?:md|css|ts|py|js))`", text)):
             with self.subTest(path=path):
                 self.assertTrue(os.path.isfile(os.path.join(SKILL, path)))
 

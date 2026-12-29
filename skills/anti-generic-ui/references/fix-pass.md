@@ -8,7 +8,7 @@ Eight steps, in order, one concern at a time. Each step has a goal you could wri
 |---|---|---|
 | 1 | Declutter | Cut what nobody reads |
 | 2 | Copy | Facts, not cheerleading |
-| 3 | Font | One family, quiet weights, mono for machine values |
+| 3 | Font | A chosen, loaded font; few sizes and weights |
 | 4 | Imagery | Keyline icons, faces and real logos, not emoji or gradients |
 | 5 | Colour | One accent; color means status |
 | 6 | Controls | Counts, ⌘K, segmented, grouped with one primary |
@@ -26,7 +26,9 @@ Delete before you restyle anything.
 - Welcome heroes and tip boxes on work screens.
 - Stat cards that repeat what the table already shows.
 - Icon columns with edit and delete on every row (move to hover or a ⋯ menu).
-- Decorative dividers, background blobs, illustration filler.
+- Decorative dividers, background blobs, grain, faint grid lines, illustration filler.
+- 01 / 02 / 03 markers on things that aren't steps; colored stripes down the side of cards.
+- Drawn browser windows and invented terminals.
 
 **Example**: a dashboard with a gradient welcome banner, an AI promo bar and four icon-circle stat cards → a one-line header ("My week · Tue 10 Nov · Synced just now") and two real modules.
 
@@ -39,11 +41,13 @@ Rewrite every string with real, specific content. See `content.md`.
 - "Welcome back, David! 👋 Let's crush it!" → "Overview · 4 urgent issues".
 - Generic buttons → verb + object.
 
-## 3. Font: one family, quiet weights
+## 3. Font: chosen, loaded, few sizes
 
 - One UI family (or the direction's pair) at 400/500, 600 only for rare emphasis.
 - One size for grid cells and table rows.
-- Mono for time, money, IDs, versions, shortcuts and tiny overlines.
+- Mono only for machine values in work tools (time, IDs, versions, shortcuts).
+- Tracked uppercase labels above headings → delete them; most repeat the heading.
+- Check that every named font really loads.
 - Collapse the type scale to the token sizes; delete in-between sizes.
 
 ## 4. Imagery: keyline icons, faces and real logos
@@ -56,6 +60,7 @@ Rewrite every string with real, specific content. See `content.md`.
 ## 5. Colour: one accent, color means status
 
 - Remove gradients, glows and glassmorphism.
+- Don't replace purple with cream and terracotta, or with black and lime. If the palette has no source in the product, go back to `directions.md`.
 - Pick one accent (ink counts). Neutral everything else.
 - Reassign every remaining color to a meaning: status, change (green/red), or category at one shared weight.
 - Active nav → background step. Saturated status pills in every cell → a small dot or icon + text.
@@ -76,7 +81,7 @@ See `patterns/controls.md`.
 - Numbers right-aligned in tabular figures.
 - Normalize spacing to the scale; measure row gaps and fix outliers.
 - Let the domain's axis drive the layout: time on the x-axis for schedules, one bar per multi-day item in calendars.
-- Break the equal card grid: one primary module, the rest smaller.
+- Break the equal card grid: one primary module, the rest smaller. Pick the replacement in `composition.md`.
 
 ## 8. Signature details: what only this product would have
 
@@ -89,4 +94,4 @@ Add one or two small, functional, data-driven details. See `signature-details.md
 
 ## After the pass
 
-Run `scripts/scan_tells.py` on the files, then compare before and after. Each step above should be visible as a change you can name.
+Run `scripts/scan_tells.py` on the files and `scripts/audit_page.js` in the page, then compare before and after. Each step above should be visible as a change you can name.
