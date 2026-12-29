@@ -415,6 +415,21 @@ class References(unittest.TestCase):
         for flag in flags:
             self.assertEqual(set(flag.split(",")) - ids, set())
 
+    def test_frontmatter_follows_the_agent_skills_format(self):
+        with open(os.path.join(SKILL, "SKILL.md"), encoding="utf-8") as handle:
+            block = handle.read().split("---\n")[1]
+        fields = dict(line.split(": ", 1) for line in block.splitlines())
+        self.assertEqual(fields["name"], os.path.basename(SKILL))
+        self.assertLessEqual(len(fields["description"]), 1024)
+        self.assertLessEqual(len(fields["compatibility"]), 500)
+        self.assertLessEqual(set(fields), {"name", "description", "license", "compatibility", "metadata", "allowed-tools"})
+        for name, value in fields.items():
+            with self.subTest(field=name):
+                # In unquoted YAML these end the value, and strict agents then skip the whole skill.
+                self.assertNotIn(": ", value)
+                self.assertNotIn(" #", value)
+                self.assertNotIn(value[0], "\"'[]{}>|*&!%@`#")
+
     def test_links_between_pages_resolve(self):
         for page in skill_pages():
             with open(os.path.join(SKILL, page), encoding="utf-8") as handle:

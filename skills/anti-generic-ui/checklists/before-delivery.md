@@ -8,7 +8,7 @@ The last page of every playbook that changes a screen. Do it in this order.
 python <this-skill>/scripts/scan_tells.py <path-to-ui-files>
 ```
 
-It reports mechanical tells with a line number and a fix. Fix each one or keep it on purpose. Try `python3` if `python` is missing; without Python, skip it and say so. It reads web files and React Native styles, not Swift, Kotlin or Dart. If the app type relaxes a rule, pass `--ignore` as shown in `references/app-types.md`.
+It reports mechanical tells with a line number and a fix. Fix each one or keep it on purpose. Try `python3`, or `py` on Windows, if `python` is missing; without Python, skip it and say so. It reads web files and React Native styles, not Swift, Kotlin or Dart. If the app type relaxes a rule, pass `--ignore` as shown in `references/app-types.md`.
 
 ## 2. Look at the screen
 
@@ -46,4 +46,4 @@ Checked: <rendered at which widths, or not rendered>; scanner and audit <n> find
 Placeholders: <claims, photos or data the user must supply> (leave out if none)
 ```
 
-If you couldn't render the screen, say so instead of describing how it looks.
+If you have no browser tool, ask the user to paste `scripts/audit_page.js` in the browser's console, or to send a screenshot, when the result matters. If you couldn't render the screen, say so instead of describing how it looks.
