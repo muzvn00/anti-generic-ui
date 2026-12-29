@@ -22,3 +22,12 @@ jobs:
         run: |
           python -m json.tool .claude-plugin/plugin.json > /dev/null
           python -m json.tool .claude-plugin/marketplace.json > /dev/null
+
+  page-audit:
+    # The runner image ships with Chrome and Python 3.
+    runs-on: ubuntu-latest
+    env:
+      CHROME: google-chrome
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s tests -p "test_audit_page.py" -v

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>No rule in audit_page.js should fire here</title>
+<style>
+  body { margin: 0; padding: 16px; background: oklch(0.95 0.01 130); color: #161a12; font: 16px/1.5 system-ui, sans-serif; }
+  h1 { font-size: 40px; }
+  th, td { padding: 8px 16px; text-align: left; }
+  .long { width: 90px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  button { min-height: 44px; padding: 0 16px; }
+  .on-dark { background: #161a12; color: #fff; padding: 16px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+  <h1>Roasting Friday</h1>
+  <p>Order before 10:00 to ship today. <a href="#times">Delivery times</a></p>
+  <table>
+    <tr><th>Coffee</th><th>Price</th></tr>
+    <tr><td>Kiamabara AA</td><td>13.50</td></tr>
+  </table>
+  <p class="long">A long name that ends in an ellipsis</p>
+  <p class="on-dark">Next roast <span style="opacity: 0.8">Tuesday</span></p>
+  <label>Bags <input type="number" value="1" style="height: 44px"></label>
+  <button>Order 250 g</button>
+  <button aria-label="Close"><svg width="16" height="16"><text>x</text></svg></button>
+  <p class="hidden" style="color: #eee">Not drawn</p>
+</body>
+</html>

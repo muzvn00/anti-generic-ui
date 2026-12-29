@@ -14,10 +14,10 @@ Rules for color, type, layout, surfaces, icons and motion. They apply in every d
 
 **Why**: color is the strongest signal on a screen. If it is spent on decoration, nothing is left to point at what matters.
 
-- **Tinted neutrals**, not pure gray: bias the neutral ramp warm or cool, or mix in a little of the accent hue. Avoid pure `#000` and `#fff` for large areas.
+- **Tinted neutrals**, not pure gray: mix a little of the direction's own hue into the ramp. Cream is not the safe choice; it is the most common one (`directions.md`). Avoid pure `#000` for large areas.
 - **60/30/10**: background / surfaces and text / accent. The accent covers a small area: the primary button, the active state, the selected item, one highlighted data series.
-- **Ink is a valid accent.** A near-black primary button, toggle and selected date on off-white often looks more designed than a brand color.
-- **Don't default to indigo, violet or blue-purple.** Pick the accent from the product (ink blue, signal orange, forest green, oxblood, mustard, electric lime…).
+- **Ink is a valid accent** for dense tools: a near-black primary button, toggle and selected date leave all color free for status.
+- **Don't default to indigo, violet or blue-purple.** Pick the accent from the product and name the object it comes from. Terracotta, burnt orange and lime are the usual second guesses; use them only with a source.
 - **Color means status.** In schedules, boards and tables, color encodes a state (confirmed, in progress, missed, at risk). Items without a state stay neutral.
 - **Categories: one hue each, one shared weight.** When categories need color (calendar labels, projects), give each its own hue at the same lightness and saturation, shown as a small dot or a light tint, never a saturated fill.
 - **Finance**: one accent plus green and red, used only for change.
@@ -32,18 +32,21 @@ Rules for color, type, layout, surfaces, icons and motion. They apply in every d
 **Why**: type carries most of the hierarchy. A screen with one family at real weight contrast and a strict scale looks designed even in grayscale.
 
 - **Make a type decision.** At most 2 families plus an optional mono. A display face with character for headings and a readable face for UI, or one strong family with real weight contrast.
-- **For dense tools, one family at quiet weights is a decision**: 400 and 500, 600 for rare emphasis, one size for grid cells, plus a mono. The character comes from structure, not the font.
-- **Mono for machine values, sans for human words.** Times (09:30), durations (15.0s), money ($84.00 / $200), IDs (ENG-214, RD-42), versions (v12), timezones (UTC +02:00), shortcuts (⌘K) and tiny section overlines in mono. Names, titles and descriptions in sans.
-- **Pairings** (rotate, match the direction):
-  - Editorial: Fraunces / Instrument Serif + Inter Tight or Source Sans 3
-  - Technical: IBM Plex Sans + IBM Plex Mono, Geist + Geist Mono
-  - Warm product: Bricolage Grotesque or Manrope + Geist or DM Sans
-  - Serif wordmark + sans UI: a serif only for the product name
+- **For dense tools, one family at quiet weights is a decision**: 400 and 500, 600 for rare emphasis, one size for grid cells. The character comes from structure, not the font.
+- **Mono is for machine values in work tools**: times, durations, IDs, versions, shortcuts, and amounts people compare. Names, titles, descriptions and section labels stay in the UI font. On marketing and consumer screens use tabular figures in the main font; mono there is costume.
+- **Load what you name.** A font in the CSS that never loads silently shows the fallback. Self-host it, use the framework's font loader, or choose a font the platform has. `scripts/audit_page.js` reports the ones that didn't load.
+- **Choose from the lettering of the product's world**, then look for a font that has it. These are free; they are examples of the method, not a new default:
+  - Signs and transport: Overpass, B612, Barlow, Schibsted Grotesk
+  - Print, posters, packaging: Anton, Big Shoulders, Alfa Slab One, Bowlby One, Chivo
+  - Books, newspapers, archives: Literata, Besley, Source Serif 4, Libre Franklin, Spectral
+  - Labels, instruments, forms: IBM Plex Sans Condensed, Sometype Mono, Share Tech, Saira
+  - School, play, home: Andika, Grandstander, Baloo 2, Figtree
+  - Inter, Geist, Space Grotesk, Poppins, Fraunces, Instrument Serif and Playfair Display are what generated pages reach for first. Use one only when you can say why it beats the alternatives.
   - Arabic: IBM Plex Sans Arabic, Readex Pro, Alexandria, Noto Kufi Arabic (headings), Noto Sans Arabic (body)
 - **A real scale** with visible jumps, e.g. 12 / 14 / 16 / 20 / 28 / 40 / 56. Few sizes, used consistently.
 - **Hierarchy by weight and size, not color alone.** Labels small and muted; values big and strong.
 - Headings: line-height 1.05–1.2, slightly negative letter-spacing at large sizes. Body: line-height 1.45–1.6, 55–75 characters per line.
-- **Sentence case** for buttons, labels and headings. All-caps only for tiny overlines, with added letter-spacing.
+- **Sentence case** for buttons, labels and headings. No small tracked uppercase label above headings. If a label helps people find something (a sidebar group, a table column), set it in sentence case in the UI font first.
 - `font-variant-numeric: tabular-nums` for numbers that update or align.
 
 ## Layout and spacing
@@ -55,7 +58,7 @@ Rules for color, type, layout, surfaces, icons and motion. They apply in every d
 - **Break symmetry on purpose**: one wide block next to stacked small ones, instead of equal tiles.
 - **Group by proximity**, not by boxing. Space *between* groups clearly larger than space *within* groups.
 - **Spacing scale** on a 4/8 base (4, 8, 12, 16, 24, 32, 48, 64, 96). Measure what you built: if rows are 26, 36 and 40px apart, normalize them.
-- **Hairlines, not drop shadows**, between rows, sections and panels.
+- **Hairlines, not drop shadows**, between rows and panels. A hairline between every element is the same noise as a box around it: try space first.
 - **Numbers line up**: tabular figures, right-aligned in their column, consistent units.
 - **One primary action per view.** Others are secondary (outline or ghost) or tertiary (text link).
 - **Density matches use**: work tools 32–36px rows and 13–14px text; marketing pages breathe.

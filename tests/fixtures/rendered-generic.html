@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Every rule in audit_page.js should fire here</title>
+<style>
+  body { margin: 0; background: #f6f1e7; color: #2a2119; font: 16px/1.5 "No Such Font", sans-serif; }
+  h1, h2 { font-family: "Instrument Serif", serif; text-align: center; }
+  h1 em { color: #c2532b; }
+  .eyebrow { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #c9b9a4; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .card { border: 1px solid #d8cbb5; border-radius: 16px; padding: 24px; height: 180px; }
+  .inner { border: 1px solid #d8cbb5; height: 80px; }
+  .cut { width: 90px; overflow: hidden; white-space: nowrap; }
+  .wide { width: 3000px; }
+  button { width: 12px; height: 12px; padding: 0; }
+  .dot { width: 8px; height: 8px; background: #c2532b; animation: pulse 2s infinite; }
+  @keyframes pulse { 50% { opacity: 0.3; } }
+</style>
+</head>
+<body>
+  <p class="eyebrow">Our craft</p>
+  <h1>Coffee with <em>soul</em></h1>
+  <div class="dot"></div>
+  <p class="eyebrow">The process</p><h2>How it works</h2>
+  <p class="eyebrow">The range</p><h2>What we do</h2>
+  <div class="grid">
+    <div class="card"><p>01</p><div class="inner">Source</div></div>
+    <div class="card"><p>02</p><div class="inner">Roast</div></div>
+    <div class="card"><p>03</p><div class="inner">Ship</div></div>
+  </div>
+  <p class="cut">This sentence does not fit in its box</p>
+  <button></button>
+  <img width="50" height="50">
+  <div class="wide">Wide</div>
+  <p style="font-size: 13px">a</p><p style="font-size: 15px">b</p><p style="font-size: 17px">c</p>
+  <p style="font-size: 19px">d</p><p style="font-size: 21px">e</p><p style="font-size: 23px">f</p>
+</body>
+</html>

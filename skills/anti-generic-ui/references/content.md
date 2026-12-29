@@ -5,14 +5,18 @@
 ## Words
 
 - **Use the domain's own words.** A warehouse has picks, SKUs and carriers; a clinic has visits, caregivers and cover. Never "items", "entities" or "resources" when a real noun exists.
-- **Ban filler**: "Unlock your potential", "Seamless", "Supercharge", "Elevate", "All-in-one", "Next-gen", "Empower", "Effortless", "Game-changer".
+- **Ban filler**: "Unlock your potential", "Seamless", "Supercharge", "Elevate", "All-in-one", "Next-gen", "Empower", "Effortless", "Game-changer", "Reimagined", "Built for the way you work", "Where X meets Y".
 - **Facts, not cheerleading.** "Nothing needs cover. Desmond's 3 visits went to Marisol, Emil and Bronagh at 8:52 AM", not "Amazing! Your team is crushing it! 💪".
 - **No emoji in UI text**: headings, labels, nav items, tags, buttons. Keyline icons do that job.
 - **Buttons are verb + object**: "Export CSV", "Invite member", "Retry scan", "New visit". Not "Submit", "Click here", "Learn more" ×5.
-- **Meta lines with middots**: "30 min · Meet", "A1.02 · Revision 06", "#084 · Running".
-- **Sentence case everywhere** except tiny overlines.
+- **No slogan patterns**: "Not just X. It's Y.", three-word triplets ("Plan. Build. Ship."), poetic one-liners about craft or quiet. Say what the thing does.
+- **Meta lines with middots** where facts really belong together: "30 min · Meet", "A1.02 · Revision 06". One per item, not under every heading.
+- **Don't narrate the design.** No labels such as "Live", "System status: operational", version numbers, coordinates or "Est. 2024" added for atmosphere.
+- **Sentence case everywhere.**
 
 ## Numbers and data
+
+Invent data only for app mockups, where it stands in for the user's own records. On public pages, numbers, quotes and customers are claims: use real ones or a marked placeholder.
 
 - **Realistic, non-round values**: $48,317, not $50,000. 1,846 visitors, not 2,000.
 - **Varied deltas**: +3.1%, −0.8%, +12.4%. Never the same +12.5% on every card.

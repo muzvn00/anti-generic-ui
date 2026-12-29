@@ -1,155 +1,194 @@
 # Directions
 
-Pick one direction per project and state it in one line in your brief. Choose from the product and its users, not from habit: if the last project was "Quiet ink tool", look hard at whether another one fits better this time. A specific real-world reference that fits the product (a printed timetable, a lab notebook, a ship's chart) is also a valid direction.
-
-Each direction below has a feel, the decisions it implies, and starting token values for `assets/tokens.css`. The values are starting points: adjust the hue to the product, keep the relationships.
+A direction is a set of decisions that make sense for one product and would look wrong on another. Derive it first, then use the catalog below for the mechanics.
 
 ## Contents
-- [Quick catalog](#quick-catalog)
-- [Quiet ink tool](#quiet-ink-tool)
-- [Editorial](#editorial)
-- [Swiss / grid](#swiss--grid)
-- [Technical / terminal](#technical--terminal)
-- [Warm product](#warm-product)
-- [Calm finance](#calm-finance)
-- [Bold / brutalist](#bold--brutalist)
-- [Soft tactile](#soft-tactile)
+- [Derive it from the product](#derive-it-from-the-product)
+- [House looks: the defaults to avoid](#house-looks-the-defaults-to-avoid)
+- [Catalog](#catalog)
 
-## Quick catalog
+## Derive it from the product
 
-| Direction | Feel | Fits |
+**Why**: choosing "a tasteful style" from a list gives every product the same tasteful style. Screens built from the product's own world can't converge, because their worlds differ.
+
+1. **List its world.** Write 8–10 concrete things the users see or handle at work: documents, tools, materials, signs, instruments, places. Be literal. For a bakery wholesaler: delivery crates, flour sacks, order slips, oven timers, van doors. Not "warmth" or "craft".
+2. **Take each decision from one of them, and name the source.**
+   - *Color*: a real object's color ("the blue stencil on the flour sacks"), not a mood.
+   - *Type*: the lettering of that world (stencil, timetable, label printer, textbook, ledger, shop sign).
+   - *Structure*: how that world lays out information (a slip, a board, a shelf, a map, a logbook, a score). This matters most: a new palette on the same layout is still the same page.
+3. **Write three candidates**, one line each. They must differ in structure, not only in color.
+4. **Drop the one you would have given any product in this category.** It is usually the first. Also drop any that lands in a house look below.
+5. **Choose the one that helps the user most**, and check it against the job: people working in it all day need calm and density; people deciding once can take more character.
+
+Keep the source in the decisions, not as a costume. A clinic tool can borrow the structure of a ward whiteboard; it shouldn't draw a wooden frame and marker strokes.
+
+| Product | First guess (drop) | Derived |
 |---|---|---|
-| Quiet ink tool | Precise, calm, premium | SaaS tools, schedulers, CRMs, internal tools, AI tools |
-| Editorial | Magazine, confident | Publishing, research, portfolios, content-heavy marketing |
-| Swiss / grid | Rational, precise | Data products, transit, docs, design-literate audiences |
-| Technical / terminal | Dense, pro tool | Dev tools, observability, CI, trading terminals |
-| Warm product | Friendly, human | Consumer apps, health, education, small business |
-| Calm finance | Trustworthy, quiet | Banking, accounting, payroll, insurance |
-| Bold / brutalist | Loud, memorable | Campaigns, creative studios, events, launches |
-| Soft tactile | Playful, consumer | Social, games, kids, lifestyle |
+| Coffee roaster shop | Cream page, serif headline, brown accent | Cupping form: each coffee is a scored row with its flavor notes, colors taken from the sack printing, stencil caps for lot numbers |
+| Home-care scheduling | White cards, blue accent, stat tiles | Ward board: people down the side, the day across, a tape-like strip per visit, cover gaps as visibly empty board |
+| Climbing gym app | Dark, neon accent, big photo hero | Route tags: each grade is its hold color, the wall plan is the navigation |
+| Dev log viewer | Black, mono everywhere, acid green | Chart recorder: time runs down one continuous strip, quiet mid-gray ground, one pen color for the selected trace |
 
-## Quiet ink tool
+**When a brand or design system exists**, its color, type and logo win. Derive only the structure and the signature detail.
+**When the user names a look**, including one listed below, do that look, and do it with real content and good structure.
 
-Near-monochrome. Warm or cool off-white surfaces, near-black ink for the primary button, toggles and the selected item. Integration logos and faces are the only real color. One muted semantic set for status.
+## House looks: the defaults to avoid
 
-- **Type**: one neo-grotesk (Inter, Geist, Söhne-like) at 400/500, plus a mono for data, timestamps and tiny overlines. Optional serif for the wordmark only.
-- **Surfaces**: hairlines, background-step active states, soft radius (8–12 on items, 16–24 on panels). Shadow only on the one floating card and menus.
-- **Signature move**: one bespoke data module per screen (mini calendar, pipeline bar, run histogram).
-- **Dark variant**: deep tinted charcoal, surfaces get lighter as they rise, primary button inverted (cream fill, ink text). Partial dark also works: a dark icon rail or header band over a light panel.
+These are where generated UI lands when nobody decides. The second one is what a model produces when told to avoid the first, so "not purple" is not enough.
+
+| Look | How to recognize it |
+|---|---|
+| **Indigo SaaS** | Indigo or violet accent, gradients, `rounded-2xl` cards with shadows, icon circles, Inter |
+| **Cream editorial** | Cream or beige page, high-contrast serif headline (often one word in italics), terracotta, clay or forest accent, small tracked mono labels, hairlines everywhere |
+| **Acid terminal** | Near-black page, one lime, mint or orange accent, mono labels, faint grid or grain, a glowing status dot |
+| **Sticker brutalist** | Thick black borders, hard offset shadows, yellow, pink and mint blocks |
+| **Bento** | Rounded tiles in mixed sizes, one icon or stat in each, no reading order |
+
+Two signs from the same row are a warning; three mean start again from step 1. A single ingredient is fine when you can name its source: a wine list may be cream because the labels are.
+
+## Catalog
+
+Use the nearest entry for its mechanics: density, surfaces, type contrast. The hex values show the relationships (how far text sits from the page, how strong a line is) and pass contrast checks. **Replace the hues and the fonts with the ones you derived**; shipping an entry unchanged is just another default.
+
+| Direction | Feel | Fits | Goes generic when |
+|---|---|---|---|
+| Quiet ink tool | Precise, calm | SaaS tools, schedulers, CRMs, internal tools | Nothing on the screen belongs to the product |
+| Editorial | Confident, readable | Publishing, research, portfolios | It turns into cream, italics and tiny labels |
+| Swiss / grid | Rational, exact | Data products, transit, docs | It is a white page with a red rectangle |
+| Technical | Dense, pro | Dev tools, observability, trading | Dark mode and mono stand in for density |
+| Warm product | Friendly, adult | Consumer, health, education, small business | Warm means beige |
+| Calm finance | Trustworthy, quiet | Banking, accounting, payroll | Every number gets its own card |
+| Bold | Loud, memorable | Campaigns, studios, events | Borders and offset shadows replace an idea |
+| Soft tactile | Playful, physical | Social, games, kids, lifestyle | Everything is a pastel pill |
+
+### Quiet ink tool
+
+Near-monochrome, so status, faces and third-party logos are the only color.
+
+- **Type**: one sans at 400/500; tabular figures. Character comes from the data module, not the font.
+- **Surfaces**: background steps first, then hairlines. Shadow only on menus and the one floating card.
+- **Structure**: one working surface that fills the screen, with detail opening beside it.
+- **Dark**: deep tinted charcoal, surfaces lighter as they rise, primary button inverted.
 
 ```css
---bg: #f7f6f3; --surface: #ffffff; --surface-2: #efeeea; --line: #e4e2dc;
---text: #1b1b1a; --text-2: #6b6a65; --text-3: #9b9a94;
---accent: #1b1b1a; --accent-text: #ffffff;
---ok: #486f52; --warn: #875d20; --bad: #a64a34;
---font-sans: "Inter", system-ui, sans-serif; --font-mono: "JetBrains Mono", ui-monospace, monospace;
---radius-sm: 8px; --radius-md: 12px; --radius-lg: 20px;
+--bg: #f3f4f7; --surface: #ffffff; --surface-2: #e8eaf0; --line: #dadde5;
+--text: #171a21; --text-2: #5a6070; --text-3: #959bab;
+--accent: #1c2333; --accent-text: #ffffff;
+--ok: #2c6e4f; --warn: #80570f; --bad: #a83a32;
+--font-sans: "Hanken Grotesk", system-ui, sans-serif;
+--radius-sm: 6px; --radius-md: 10px; --radius-lg: 16px;
 ```
 
-## Editorial
+### Editorial
 
-Off-white paper, ink text, one bold accent used sparingly. Big confident headlines, long-form reading, hairline rules.
+Reading comes first. Type and measure do the work; the page has a clear order from top to bottom.
 
-- **Type**: serif display (Fraunces, Instrument Serif, Newsreader) + clean sans for UI (Inter Tight, Source Sans 3). Large size jumps.
-- **Surfaces**: sharp (0–4 radius), rules instead of boxes, lots of whitespace, asymmetric columns.
+- **Type**: a text face people can read for ten minutes, and big jumps in size. The display face can be a sans, a slab or a condensed; a high-contrast serif is only one option.
+- **Surfaces**: sharp, whitespace and columns instead of boxes. Rules only where a newspaper would need one.
+- **Structure**: uneven columns, a lead story that is much larger than the rest, captions beside images.
 
 ```css
---bg: #f6f3ec; --surface: #fbf9f4; --line: #d9d3c5;
---text: #1a1814; --text-2: #5e584c;
---accent: #c2410c; --accent-text: #ffffff;
---font-display: "Fraunces", Georgia, serif; --font-sans: "Inter Tight", system-ui, sans-serif;
---radius-sm: 2px; --radius-md: 4px; --radius-lg: 4px;
+--bg: #eef1ea; --surface: #f8faf5; --surface-2: #e2e7db; --line: #c9d0bf;
+--text: #161a12; --text-2: #50574a;
+--accent: #8c1d3f; --accent-text: #ffffff;
+--font-display: "Besley", Georgia, serif; --font-sans: "Libre Franklin", system-ui, sans-serif;
+--radius-sm: 0; --radius-md: 2px; --radius-lg: 2px;
 ```
 
-## Swiss / grid
+### Swiss / grid
 
-Strict grid, flush-left text, big weight contrast, one strong primary color. Nothing decorative.
+A strict grid, flush-left text and extreme weight contrast. Nothing decorative.
 
-- **Type**: one neo-grotesk (Helvetica Now, Inter Display, Neue Haas-like) with heavy/regular contrast; numbers large.
-- **Surfaces**: no shadows, 0–4 radius, color blocks and rules.
+- **Type**: one grotesk, heavy against regular, with numbers as the largest thing on the page.
+- **Surfaces**: no shadows; color fields and alignment instead of borders.
+- **Structure**: 12 columns you can see in the alignment, with whole columns left empty on purpose.
 
 ```css
---bg: #ffffff; --surface: #f4f4f4; --line: #111111;
+--bg: #ffffff; --surface: #f1f1f1; --line: #111111;
 --text: #111111; --text-2: #555555;
---accent: #e11d2a; --accent-text: #ffffff;
---font-sans: "Inter Display", "Helvetica Neue", Arial, sans-serif;
---radius-sm: 0; --radius-md: 2px; --radius-lg: 4px;
+--accent: #d4121f; --accent-text: #ffffff;
+--font-sans: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+--radius-sm: 0; --radius-md: 0; --radius-lg: 0;
 ```
 
-## Technical / terminal
+### Technical
 
-Dense, keyboard-first, dark tinted neutral with one signal color. Data is the interface.
+Dense and keyboard-first. Data is the interface. It does not have to be dark: control rooms and lab instruments are often mid-gray or light.
 
-- **Type**: sans for labels + mono for all data (IBM Plex Sans + IBM Plex Mono, Geist + Geist Mono). 13–14px base.
-- **Surfaces**: compact 28–32px rows, 1px borders, tiny radius (2–6), no shadows. Status by small dots and text.
+- **Type**: sans for labels, mono for values people compare or copy. 13–14px base.
+- **Surfaces**: 28–32px rows, 1px borders, tiny radius, no shadows. Status by dot and text.
+- **Structure**: panes that resize, one selected thing, everything else following the selection.
 
 ```css
---bg: #0f1112; --surface: #16191b; --surface-2: #1d2124; --line: #272c30;
---text: #e6e8e6; --text-2: #9aa29e; --text-3: #6a716d;
---accent: #c6f432; --accent-text: #0f1112;
---ok: #6cc28a; --warn: #e2b04a; --bad: #ef6a5a;
+--bg: #1a1d23; --surface: #21252c; --surface-2: #2a2f38; --line: #363c47;
+--text: #e3e6ea; --text-2: #a5adb9; --text-3: #737c89;
+--accent: #7cc7ff; --accent-text: #0e1a24;
+--ok: #74c69d; --warn: #e5b567; --bad: #f08a7a;
 --font-sans: "IBM Plex Sans", system-ui, sans-serif; --font-mono: "IBM Plex Mono", ui-monospace, monospace;
---radius-sm: 3px; --radius-md: 4px; --radius-lg: 6px;
+--radius-sm: 2px; --radius-md: 4px; --radius-lg: 6px;
 ```
 
-## Warm product
+### Warm product
 
-Cream and sand neutrals, an earthy accent, friendly but adult.
+Friendly but adult. Warmth comes from photos of real people, plain words and one unexpected color pair, not from beige.
 
-- **Type**: humanist or soft grotesk (Bricolage Grotesque, Manrope) for headings + Geist or DM Sans for UI.
-- **Surfaces**: soft radius (10–14), background steps, minimal shadows, real photos and faces.
+- **Type**: a humanist or soft grotesk with some character in the headings.
+- **Surfaces**: soft radius, background steps, almost no shadow.
+- **Structure**: one question or task at a time, in the order a person would explain it.
 
 ```css
---bg: #f5efe6; --surface: #fffaf3; --surface-2: #ede4d6; --line: #e2d6c3;
---text: #2b241c; --text-2: #75695a;
---accent: #b5562b; --accent-text: #fffaf3;
---font-display: "Bricolage Grotesque", system-ui, sans-serif; --font-sans: "DM Sans", system-ui, sans-serif;
+--bg: #faf0ef; --surface: #ffffff; --surface-2: #f3e2e0; --line: #e8d2cf;
+--text: #33191c; --text-2: #734e52;
+--accent: #1f6b5c; --accent-text: #ffffff;
+--font-sans: "Figtree", system-ui, sans-serif;
 --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px;
 ```
 
-## Calm finance
+### Calm finance
 
-Cool tinted neutrals, a deep ink or green accent, generous spacing, nothing that moves unless money moves.
+Cool neutrals, a deep accent, and nothing that moves unless money moves.
 
-- **Type**: neutral sans with excellent tabular figures (Inter, IBM Plex Sans); mono for amounts in tables.
-- **Surfaces**: borders, restrained radius (6–8), green/red only for change.
+- **Type**: a sans with excellent tabular figures; amounts aligned on the decimal.
+- **Surfaces**: borders, restrained radius, green and red only for change.
+- **Structure**: a statement: opening balance, what happened, closing balance.
 
 ```css
 --bg: #f4f6f7; --surface: #ffffff; --surface-2: #eaeef0; --line: #dbe1e4;
 --text: #142026; --text-2: #5a6970;
 --accent: #0f4c45; --accent-text: #ffffff;
---ok: #2f7d4f; --bad: #b23b3b;
+--ok: #2b7549; --bad: #b23b3b;
+--font-sans: "Public Sans", system-ui, sans-serif;
 --radius-sm: 4px; --radius-md: 6px; --radius-lg: 8px;
 ```
 
-## Bold / brutalist
+### Bold
 
-High contrast, one saturated color, oversized type, visible structure. Memorable on purpose.
+One saturated color covers the page, not just the button. One idea at poster size.
 
-- **Type**: heavy display (Archivo Black, Space Grotesk Bold, Druk-like) + a plain mono or grotesk.
-- **Surfaces**: thick 2–3px borders, hard offset shadows (the only direction where they're allowed on static elements), 0 radius.
+- **Type**: one heavy or condensed display face, set very large, with a plain face for everything else.
+- **Surfaces**: flat fields that meet edge to edge. No offset shadows.
+- **Structure**: a sequence of posters. Each screen says one thing.
 
 ```css
---bg: #fffdf5; --surface: #ffffff; --line: #000000;
---text: #000000; --text-2: #333333;
---accent: #ffd400; --accent-text: #000000;
---shadow-hard: 4px 4px 0 #000000;
+--bg: #f7a8c4; --surface: #ffffff; --surface-2: #f394b5; --line: #111111;
+--text: #111111; --text-2: #3a2530;
+--accent: #111111; --accent-text: #f7a8c4;
+--font-display: "Anton", Impact, sans-serif; --font-sans: "Archivo", system-ui, sans-serif;
 --radius-sm: 0; --radius-md: 0; --radius-lg: 0;
 ```
 
-## Soft tactile
+### Soft tactile
 
-Pastel neutral base with one saturated accent, larger radius, gentle depth and playful but short motion.
+Things look pressable because they are. Depth marks what can be tapped, in one consistent style.
 
-- **Type**: rounded sans (Nunito, Quicksand for display only, or Rubik) + a plain sans for body.
-- **Surfaces**: radius 16–24, subtle layered depth, illustrations with one consistent style.
+- **Type**: a rounded or soft sans for display, a plain one for reading.
+- **Surfaces**: large radius on things you touch, none on the rest. One illustration style.
+- **Structure**: objects on a surface (cards you hold, tiles you move), not a page of text.
 
 ```css
---bg: #f6f4fb; --surface: #ffffff; --surface-2: #eeeaf7; --line: #e3def0;
---text: #221f2e; --text-2: #6c6780;
---accent: #ff5a36; --accent-text: #ffffff;
+--bg: #eaf4fb; --surface: #ffffff; --surface-2: #d9ebf6; --line: #c3dceb;
+--text: #10293a; --text-2: #45636f;
+--accent: #c9234f; --accent-text: #ffffff;
 --font-sans: "Rubik", system-ui, sans-serif;
 --radius-sm: 10px; --radius-md: 16px; --radius-lg: 24px;
 ```
-
-Note that even the playful direction does not use violet by default; pick the accent from the product.

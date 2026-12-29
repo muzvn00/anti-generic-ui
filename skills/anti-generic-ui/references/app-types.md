@@ -32,7 +32,7 @@ The core rules were distilled from work tools: dashboards, schedulers, CRMs. App
 - **Tokens, one clear hierarchy, and a signature detail.** A playful app with random colors is still generic, just louder.
 - **Real content and honest claims.** No invented reviews, no fake scarcity ("only 2 left!" when it isn't), no countdown that resets.
 - **Accessibility**: contrast, focus, touch targets, text that scales, reduced motion. Kids' apps need it more, not less.
-- **The default AI look.** Indigo-to-purple gradients, glows and an icon in a circle beside every title are tells in every type.
+- **The default AI looks**, all of them: indigo gradients, cream with a serif and terracotta, black with acid green (`directions.md`).
 
 ## Running the scanner for the type
 
