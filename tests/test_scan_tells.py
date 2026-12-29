@@ -363,16 +363,34 @@ class Palettes(unittest.TestCase):
                 self.assertFalse(stats.cream_page or stats.clay_accent or "default-purple" in rules)
 
 
+def headings(path):
+    """GitHub's anchor for every heading in a skill file."""
+    with open(os.path.join(SKILL, path), encoding="utf-8") as handle:
+        lines = re.findall(r"^#+ (.+)$", handle.read(), re.M)
+    return {re.sub(r"[^\w\- ]", "", line.lower()).replace(" ", "-") for line in lines}
+
+
+def skill_pages():
+    yield "SKILL.md"
+    for folder in ("playbooks", "checklists", "references", os.path.join("references", "patterns")):
+        for name in sorted(os.listdir(os.path.join(SKILL, folder))):
+            if name.endswith(".md"):
+                yield os.path.join(folder, name)
+
+
 class References(unittest.TestCase):
     def test_every_rule_points_to_an_existing_reference(self):
         refs = {rule.ref for rule in scan_tells.RULES + [scan_tells.FOCUS_REMOVED]}
         refs |= {ref for _, ref in scan_tells.PROJECT_RULES.values()}
         for ref in refs:
             with self.subTest(ref=ref):
-                self.assertTrue(os.path.isfile(os.path.join(SKILL, ref.split("#")[0])))
+                path, _, anchor = ref.partition("#")
+                self.assertTrue(os.path.isfile(os.path.join(SKILL, path)))
+                if anchor:
+                    self.assertIn(anchor, headings(path))
 
     def test_every_rule_is_listed_in_tells_md(self):
-        with open(os.path.join(SKILL, "references", "tells.md"), encoding="utf-8") as handle:
+        with open(os.path.join(SKILL, "checklists", "tells.md"), encoding="utf-8") as handle:
             tells = handle.read()
         ids = [rule.id for rule in scan_tells.RULES + [scan_tells.FOCUS_REMOVED]] + list(scan_tells.PROJECT_RULES)
         for rule_id in ids:
@@ -382,7 +400,7 @@ class References(unittest.TestCase):
     def test_every_audit_rule_is_listed_in_tells_md(self):
         with open(os.path.join(SKILL, "scripts", "audit_page.js"), encoding="utf-8") as handle:
             ids = set(re.findall(r'\badd\("([\w-]+)"', handle.read()))
-        with open(os.path.join(SKILL, "references", "tells.md"), encoding="utf-8") as handle:
+        with open(os.path.join(SKILL, "checklists", "tells.md"), encoding="utf-8") as handle:
             tells = handle.read()
         self.assertTrue(ids)
         for rule_id in ids:
@@ -397,12 +415,23 @@ class References(unittest.TestCase):
         for flag in flags:
             self.assertEqual(set(flag.split(",")) - ids, set())
 
-    def test_skill_md_links_resolve(self):
+    def test_links_between_pages_resolve(self):
+        for page in skill_pages():
+            with open(os.path.join(SKILL, page), encoding="utf-8") as handle:
+                links = set(re.findall(r"`((?:\.\./)*[\w./-]+\.(?:md|css|native\.ts|py|js))`", handle.read()))
+            for link in links - {"tailwind.config.js"}:
+                with self.subTest(page=page, link=link):
+                    # Links are relative to the skill's folder or to the page itself.
+                    bases = (SKILL, os.path.join(SKILL, os.path.dirname(page)))
+                    self.assertTrue(any(os.path.isfile(os.path.join(base, link)) for base in bases))
+
+    def test_every_page_is_reachable_from_skill_md(self):
         with open(os.path.join(SKILL, "SKILL.md"), encoding="utf-8") as handle:
             text = handle.read()
-        for path in set(re.findall(r"`((?:references|assets|scripts)/[\w./-]+?\.(?:md|css|ts|py|js))`", text)):
-            with self.subTest(path=path):
-                self.assertTrue(os.path.isfile(os.path.join(SKILL, path)))
+        for page in skill_pages():
+            if page != "SKILL.md":
+                with self.subTest(page=page):
+                    self.assertIn("`" + page.replace(os.sep, "/") + "`", text)
 
 
 if __name__ == "__main__":

@@ -5,7 +5,7 @@ Part of the anti-generic-ui skill. Finds tells that a pattern can catch:
 gradients, default purples, the cream-and-serif look, default fonts, emoji in
 UI text, filler copy, removed focus rings, heavy shadows, off-scale spacing
 and token sprawl. It cannot judge hierarchy or taste; run audit_page.js on
-the rendered page and use references/tells.md for the rest.
+the rendered page and use checklists/tells.md for the rest.
 Reads web files and React Native styles, not Swift, Kotlin or Dart.
 
 Usage:
@@ -269,7 +269,7 @@ RULES: List[Rule] = [
     Rule(
         "hype-badge", "info",
         "Hype badge. Remove NEW/PRO/BETA/HOT pills unless the status really matters.",
-        "references/fix-pass.md#1-declutter-cut-what-nobody-reads",
+        "playbooks/restyle.md#1-declutter-cut-what-nobody-reads",
         re.compile(r">\s*(?:NEW|PRO|BETA|HOT)\s*<"),
     ),
     Rule(
@@ -547,7 +547,7 @@ def scan_paths(paths: Iterable[str]) -> List[Finding]:
 
 def format_text(findings: List[Finding]) -> str:
     if not findings:
-        return "No mechanical tells found. Now run audit_page.js on the rendered page and check hierarchy by eye (references/tells.md)."
+        return "No mechanical tells found. Now run audit_page.js on the rendered page and check hierarchy by eye (checklists/tells.md)."
     lines: List[str] = []
     current = None
     for item in findings:

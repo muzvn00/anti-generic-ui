@@ -81,18 +81,27 @@ The rules come from work tools, so the skill picks an app type first and relaxes
 | Stores | Equal product grids are fine in listings; photos carry the color |
 | Playful: games, kids' apps | A palette of 3–5 colors, bounce, emoji and celebration |
 
-Web apps have the deepest coverage. Mobile has its own pattern file, React Native tokens and scanner rules. Stores and playful apps get adjusted rules but no pattern file of their own yet, the source scanner doesn't read Swift, Kotlin or Dart, and the page audit is for web pages only.
+Web apps have the deepest coverage. Mobile has its own pattern file, React Native tokens and scanner rules. The source scanner doesn't read Swift, Kotlin or Dart, and the page audit is for web pages only.
 
 ## How it works
 
-The skill follows a fixed workflow and loads detail only when a step needs it:
+The skill writes a short brief, then opens one playbook for the kind of request, so it reads only what the task needs:
+
+| You ask for | Playbook | What it does |
+|---|---|---|
+| A new screen | `build.md` | Derives a direction, blocks out the layout, then styles it |
+| A better-looking screen | `restyle.md` | Lists what must survive, then removes and fixes in 8 ordered steps |
+| An opinion | `review.md` | Ranks at most seven findings and changes nothing |
+| One component | `component.md` | Follows the design that is already there |
+
+A new screen goes like this:
 
 1. **Brief**: app type, platform, who, the one thing, real content, density, the domain's shape.
 2. **Direction**: list the product's world, write three candidates with different structures, drop the obvious one. A catalog of 8 directions supplies the mechanics.
-3. **Tokens**: replace the gray placeholders in `assets/tokens.css` or `assets/tokens.native.ts`; components use only tokens.
-4. **Layout**: real content without boxes first, then foundations and the pattern for the screen type (sidebar, dashboard, controls, process states, landing page, mobile).
+3. **Layout**: real content without boxes first, with the pattern for the screen type (sidebar, dashboard, controls, forms, process states, landing page, store, playful, mobile).
+4. **Tokens**: replace the gray placeholders in `assets/tokens.css` or `assets/tokens.native.ts`; components use only tokens.
 5. **Build** with all states included.
-6. **Fix pass**, in order: declutter, copy, font, imagery, colour, controls, layout, signature details. Then the scanner.
+6. **Subtract**: one pass over the restyle steps for what slipped in by habit. Then the scanner.
 7. **Look and fix**: render at desktop and phone width, run the page audit, fix the three weakest things, render again.
 8. **Report**: direction and its source, what was removed, signature details, what was checked, placeholders to fill.
 
@@ -165,19 +174,21 @@ Neither check can judge hierarchy or taste; that's what the rest of the skill is
 
 ```text
 skills/anti-generic-ui/
-├── SKILL.md                      # workflow, core rules, reference map (always loaded)
+├── SKILL.md                      # core rules, brief, which playbook and pattern to open (always loaded)
+├── playbooks/                    # build, restyle, review, component
+├── checklists/
+│   ├── before-delivery.md        # checks, by-eye tests, report format
+│   └── tells.md                  # full checklist, mapped to scanner and audit rules
 ├── references/                   # loaded only when a step needs them
 │   ├── app-types.md              # 5 app types and which rules each one relaxes
 │   ├── directions.md             # deriving a direction, house looks, 8 directions with token values
 │   ├── composition.md            # layout without boxes, alternatives to the card grid
 │   ├── foundations.md            # color, type, layout, surfaces, icons, motion
 │   ├── content.md                # copy, realistic data, empty and error states
-│   ├── fix-pass.md               # the ordered 8-step fix pass
 │   ├── signature-details.md      # product-specific details and their patterns
 │   ├── accessibility-and-rtl.md  # states, contrast, keyboard, RTL and Arabic
 │   ├── frameworks.md             # Tailwind v3/v4, shadcn/ui, CSS variables, React Native
-│   ├── tells.md                  # full checklist, mapped to scanner rules
-│   └── patterns/                 # sidebar, dashboard, controls, process states, landing page, mobile
+│   └── patterns/                 # one file per screen type, from sidebar to store
 ├── assets/tokens.css             # starter tokens (light + dark, reduced motion, focus)
 ├── assets/tokens.native.ts       # the same tokens for React Native and Expo
 ├── scripts/scan_tells.py         # source scanner for mechanical tells
@@ -197,7 +208,7 @@ Run the tests:
 python -m unittest discover -s tests -v
 ```
 
-The page audit tests need Chrome or Chromium and are skipped without it; set `CHROME` if the binary isn't on the path. The tests also check that the catalog's palettes are readable, that every rule points to a reference file that exists, that every rule is listed in `tells.md`, and that every path in `SKILL.md` resolves.
+The page audit tests need Chrome or Chromium and are skipped without it; set `CHROME` if the binary isn't on the path. The tests also check that the catalog's palettes are readable, that every rule points to a section that exists and is listed in `tells.md`, that links between the skill's pages resolve, and that `SKILL.md` mentions every page.
 
 Run the skill's test cases with Claude Code (real, billed model runs, with and without the skill):
 
@@ -212,9 +223,9 @@ PRs are welcome for new "AI tells". For a tell a pattern can catch:
 
 1. Add a `Rule` to `scripts/scan_tells.py` with a message that says the fix and a `ref` to the reference section.
 2. Add positive and negative examples to `tests/test_scan_tells.py`.
-3. Add the tell with its rule id to `references/tells.md`.
+3. Add the tell with its rule id to `checklists/tells.md`.
 
-For a tell that needs judgment, add it to `references/tells.md` and the relevant reference file, and say where you keep seeing it.
+For a tell that needs judgment, add it to `checklists/tells.md` and the relevant reference file, and say where you keep seeing it.
 
 ## License
 
