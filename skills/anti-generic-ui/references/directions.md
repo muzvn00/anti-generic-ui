@@ -44,7 +44,7 @@ These are where generated UI lands when nobody decides. The second one is what a
 | **Sticker brutalist** | Thick black borders, hard offset shadows, yellow, pink and mint blocks |
 | **Bento** | Rounded tiles in mixed sizes, one icon or stat in each, no reading order |
 
-Two signs from the same row are a warning; three mean start again from step 1. A single ingredient is fine when you can name its source: a wine list may be cream because the labels are.
+Two signs from the same row are a warning; three mean start the derivation again. A single ingredient is fine when you can name its source: a wine list may be cream because the labels are.
 
 ## Catalog
 

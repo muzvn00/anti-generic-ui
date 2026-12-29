@@ -1,6 +1,18 @@
-# Fix pass
+# Restyle an existing screen
 
-Eight steps, in order, one concern at a time. Each step has a goal you could write as a caption under a before/after screenshot. If you can't caption a change in a few words, it's probably noise.
+For "make it look better", "less generic", "clean this up". You need the brief from `SKILL.md` first.
+
+## Before you change anything
+
+1. **Look at it.** Render it at desktop and phone width and keep the screenshots; they are your "before".
+2. **List what must survive**: every action, field, link, state and piece of data, and the names scripts and tests depend on (ids, classes, `data-` attributes, handlers). A restyle that loses a feature is a bug.
+3. **Name what already works**, and keep it.
+4. **Decide how deep to go.** If the project has a design system, keep its tokens and fix the use of them. If it has none, or it is one of the house looks, derive a direction with step 1 of `playbooks/build.md` and set the tokens first.
+5. **Check the skeleton.** If the layout itself is the template (equal cards, hero and three features), new styling won't save it. Plan the new structure with `references/composition.md` now and apply it in step 7.
+
+## The fix pass
+
+Eight steps, in order, one concern at a time. Fixing everything at once turns into restyling instead of removing. Each step has a goal you could write as a caption under a before/after screenshot. If you can't caption a change in a few words, it's probably noise.
 
 **Why this order**: removing comes before restyling, so you don't polish something that should be deleted. Words and type come before color, so hierarchy is fixed in grayscale first. Signature details come last, because they only stand out once the noise is gone.
 
@@ -15,7 +27,7 @@ Eight steps, in order, one concern at a time. Each step has a goal you could wri
 | 7 | Layout | Hairlines, aligned numbers, the domain's axis |
 | 8 | Signature details | 1–2 details only this product would have |
 
-**App type**: steps 2, 4 and 5 are written for work tools. For a consumer, store or playful screen, check `app-types.md` first so you don't remove something that belongs there. On mobile, step 6 follows `patterns/mobile.md` instead: no `⌘K` or hover.
+**App type**: steps 2, 4 and 5 are written for work tools. For a consumer, store or playful screen, check `references/app-types.md` first so you don't remove something that belongs there. On mobile, step 6 follows `references/patterns/mobile.md` instead: no `⌘K` or hover.
 
 ## 1. Declutter: cut what nobody reads
 
@@ -34,7 +46,7 @@ Delete before you restyle anything.
 
 ## 2. Copy: facts, not cheerleading
 
-Rewrite every string with real, specific content. See `content.md`.
+Rewrite every string with real, specific content. See `references/content.md`.
 
 - Emoji out of headings, labels and tags; IDs and names in.
 - "Amazing! Every visit is covered 🎉" → "All covered · 48 of 48 visits".
@@ -60,7 +72,7 @@ Rewrite every string with real, specific content. See `content.md`.
 ## 5. Colour: one accent, color means status
 
 - Remove gradients, glows and glassmorphism.
-- Don't replace purple with cream and terracotta, or with black and lime. If the palette has no source in the product, go back to `directions.md`.
+- Don't replace purple with cream and terracotta, or with black and lime. If the palette has no source in the product, go back to `references/directions.md`.
 - Pick one accent (ink counts). Neutral everything else.
 - Reassign every remaining color to a meaning: status, change (green/red), or category at one shared weight.
 - Active nav → background step. Saturated status pills in every cell → a small dot or icon + text.
@@ -73,7 +85,7 @@ Rewrite every string with real, specific content. See `content.md`.
 - Group the toolbar: navigation, view, filters, then one primary action at the end.
 - The primary action changes with the state (Cancel → Retry scan).
 
-See `patterns/controls.md`.
+See `references/patterns/controls.md`.
 
 ## 7. Layout: hairlines, aligned numbers, the domain's axis
 
@@ -81,11 +93,11 @@ See `patterns/controls.md`.
 - Numbers right-aligned in tabular figures.
 - Normalize spacing to the scale; measure row gaps and fix outliers.
 - Let the domain's axis drive the layout: time on the x-axis for schedules, one bar per multi-day item in calendars.
-- Break the equal card grid: one primary module, the rest smaller. Pick the replacement in `composition.md`.
+- Break the equal card grid: one primary module, the rest smaller. Pick the replacement in `references/composition.md`.
 
 ## 8. Signature details: what only this product would have
 
-Add one or two small, functional, data-driven details. See `signature-details.md`.
+Add one or two small, functional, data-driven details. See `references/signature-details.md`.
 
 - Team dashboard → a goal line on the chart and deltas next to each person.
 - Schedule → a "now" line across the board; peek at a visit without leaving.
@@ -94,4 +106,6 @@ Add one or two small, functional, data-driven details. See `signature-details.md
 
 ## After the pass
 
-Run `scripts/scan_tells.py` on the files and `scripts/audit_page.js` in the page, then compare before and after. Each step above should be visible as a change you can name.
+Compare before and after: each step should be visible as a change you can name. Then go through your list of what must survive and confirm each item still works.
+
+Finish with `checklists/before-delivery.md`.

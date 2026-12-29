@@ -1,12 +1,12 @@
 # Tells checklist
 
-Signs that a UI was generated with defaults. Go through this list during the fix pass. Items marked with a `rule` are flagged by `scripts/scan_tells.py` (source code) or, marked *audit*, by `scripts/audit_page.js` (rendered page). The rest need your eyes.
+Signs that a UI was generated with defaults. Use it in a review or a restyle, and whenever something looks off and you can't say why. Items marked with a `rule` are flagged by `scripts/scan_tells.py` (source code) or, marked *audit*, by `scripts/audit_page.js` (rendered page). The rest need your eyes.
 
-The list assumes a work tool. In a playful app, emoji, bounce and more color can be deliberate; see `app-types.md`.
+The list assumes a work tool. In a playful app, emoji, bounce and more color can be deliberate; see `references/app-types.md`.
 
 ## The second default
 What a model makes when it is told to avoid purple. These look tasteful one at a time; together they are as recognizable as the first default.
-- [ ] The page matches a house look from `directions.md` — `default-editorial`, `house-look` (*audit*)
+- [ ] The page matches a house look from `references/directions.md` — `default-editorial`, `house-look` (*audit*)
 - [ ] The starter palette shipped unchanged — `starter-tokens`
 - [ ] A font chosen by habit — `default-font`
 - [ ] Small tracked uppercase or mono labels above headings — `eyebrow-labels` (*audit*)

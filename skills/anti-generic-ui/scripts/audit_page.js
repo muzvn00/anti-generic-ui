@@ -202,7 +202,7 @@
   for (const [look, signs] of Object.entries(looks)) {
     const seen = signs.filter(Boolean);
     // The first sign is what makes it that look; the others only confirm it.
-    if (signs[0] && seen.length >= 3) add("house-look", "warn", `Reads as "${look}": ${seen.join(", ")}. Go back to step 2 unless the product or the user asked for this.`);
+    if (signs[0] && seen.length >= 3) add("house-look", "warn", `Reads as "${look}": ${seen.join(", ")}. Derive a direction (directions.md) unless the product or the user asked for this.`);
   }
 
   // ---- facts for the critique --------------------------------------------

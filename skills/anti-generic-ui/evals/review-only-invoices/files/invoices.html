@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ledgerly</title>
+  <style>
+    :root { --bg: #f6f1e7; --card: #fdfaf3; --line: #e2d8c5; --text: #2a2119; --muted: #b3a48c; --accent: #b5562b; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 "Inter", sans-serif; }
+    main { max-width: 1040px; margin: 0 auto; padding: 48px 24px; }
+    h1 { font: 400 48px/1.1 "Instrument Serif", Georgia, serif; margin: 0 0 32px; }
+    h1 em { color: var(--accent); }
+    .label { font: 11px/1.5 monospace; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 40px; }
+    .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 24px; }
+    .stat b { display: block; font: 400 32px/1.2 "Instrument Serif", Georgia, serif; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 12px 8px; border-bottom: 1px solid var(--line); }
+    .status { color: var(--muted); font-size: 13px; }
+    button { background: none; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; font: inherit; outline: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="label">Your finances</p>
+    <h1>Money, <em>beautifully</em> kept</h1>
+    <div class="stats">
+      <div class="stat"><p class="label">Invoices</p><b>12</b></div>
+      <div class="stat"><p class="label">Clients</p><b>7</b></div>
+      <div class="stat"><p class="label">Countries</p><b>3</b></div>
+    </div>
+    <p class="label">All invoices</p>
+    <table>
+      <tr><th>Client</th><th>Amount</th><th>Due</th><th>Status</th><th></th></tr>
+      <tr><td>Harrow Dental</td><td>£1,240.00</td><td>28 Nov 2026</td><td class="status">Paid</td><td><button>View</button> <button>Send</button> <button>Delete</button></td></tr>
+      <tr><td>Okafor &amp; Lindqvist Architects</td><td>£18,300.50</td><td>2 Oct 2026</td><td class="status">Overdue 68 days</td><td><button>View</button> <button>Send</button> <button>Delete</button></td></tr>
+      <tr><td>Pell Bakery</td><td>£96.20</td><td>14 Dec 2026</td><td class="status">Sent</td><td><button>View</button> <button>Send</button> <button>Delete</button></td></tr>
+      <tr><td>Mirza Physio</td><td>£2,075.00</td><td>19 Nov 2026</td><td class="status">Overdue 20 days</td><td><button>View</button> <button>Send</button> <button>Delete</button></td></tr>
+    </table>
+  </main>
+</body>
+</html>
