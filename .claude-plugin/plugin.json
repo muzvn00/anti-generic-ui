@@ -1,6 +1,6 @@
 {
   "name": "anti-generic-ui",
-  "description": "Stops Claude from shipping generic AI-looking UI: derives the direction from the product, avoids both default AI looks, and checks the source code and the rendered page.",
+  "description": "Stops AI coding agents from shipping generic AI-looking UI: derives the direction from the product, avoids both default AI looks, and checks the source code and the rendered page.",
   "version": "3.1.0",
   "author": {
     "name": "yovi-labs"

@@ -6,29 +6,35 @@
 
 **Stop AI from shipping the same generic UI.**
 
-A Claude skill that derives the look from your product, then checks the code and the rendered page for the usual tells.
+An agent skill for Claude Code, Codex, Cursor, Copilot, Gemini CLI and others. It derives the look from your product, then checks the code and the rendered page for the usual tells.
 
 [![test](https://github.com/muzvn00/anti-generic-ui/actions/workflows/test.yml/badge.svg)](https://github.com/muzvn00/anti-generic-ui/actions/workflows/test.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-[Quick start](#quick-start) · [The rules](#the-6-core-rules) · [App types](#what-it-works-for) · [Checks](#the-checks) · [Contributing](#contributing)
+[Quick start](#quick-start) · [Platforms](#platforms) · [The rules](#the-6-core-rules) · [App types](#what-it-works-for) · [Checks](#the-checks) · [Contributing](#contributing)
 
 </div>
 
 Indigo gradients, a shadow on every card, an icon in a colored circle beside every title, emoji in the nav, "Welcome back 👋". Tell a model to avoid that and it moves to the next default: a cream page, a serif headline, a terracotta accent and small tracked labels.
 
-This skill makes Claude take color, type and structure from your product's own world, remove what isn't doing a job, look at the rendered result and fix it.
+This skill makes your agent take color, type and structure from your product's own world, remove what isn't doing a job, look at the rendered result and fix it.
 
 ## Quick start
 
-In Claude Code:
+**Codex, Cursor, GitHub Copilot, Gemini CLI, OpenCode, Windsurf and others**, from your project's folder:
+
+```bash
+npx skills add muzvn00/anti-generic-ui
+```
+
+**Claude Code**, as a plugin:
 
 ```text
 /plugin marketplace add muzvn00/anti-generic-ui
 /plugin install anti-generic-ui@yovi-labs
 ```
 
-Then ask:
+Then ask your agent:
 
 ```text
 Restyle the billing dashboard so it doesn't look AI-generated
@@ -105,28 +111,52 @@ A new screen goes like this:
 7. **Look and fix**: render at desktop and phone width, run the page audit, fix the three weakest things, render again.
 8. **Report**: direction and its source, what was removed, signature details, what was checked, placeholders to fill.
 
+## Platforms
+
+The skill is plain Markdown, one Python script and one JavaScript file in the open [Agent Skills](https://agentskills.io/specification) format, so it isn't tied to one agent.
+
+| Agent | Project folder | Folder for all projects |
+|---|---|---|
+| Claude Code | `.claude/skills/` | `~/.claude/skills/` |
+| Codex | `.agents/skills/` | `~/.agents/skills/` |
+| Cursor | `.agents/skills/` or `.cursor/skills/` | `~/.agents/skills/` or `~/.cursor/skills/` |
+| GitHub Copilot | `.agents/skills/` or `.github/skills/` | `~/.agents/skills/` or `~/.copilot/skills/` |
+| Gemini CLI | `.agents/skills/` or `.gemini/skills/` | `~/.agents/skills/` or `~/.gemini/skills/` |
+| OpenCode | `.agents/skills/` or `.opencode/skills/` | `~/.agents/skills/` or `~/.config/opencode/skills/` |
+| Windsurf | `.agents/skills/` or `.windsurf/skills/` | `~/.agents/skills/` or `~/.codeium/windsurf/skills/` |
+| Any other agent that loads `SKILL.md` | See its docs, often `.agents/skills/` | |
+| An agent without skills | See [below](#an-agent-without-skills) | |
+
+I tested that the skill installs into the folders these seven agents read. I haven't run a design task in each of them, so results may differ by model.
+
+**Operating systems**: Windows, macOS and Linux.
+
+**What the checks need**: the source scanner needs Python 3.8+, and the page audit needs a browser the agent can control, or you can paste it in the DevTools console. Without them, the agent skips that check and says so.
+
+**What you can build**: any interface. The design rules don't depend on a framework, and there are setup notes for plain CSS, Tailwind, shadcn/ui and React Native. The source scanner reads web files and React Native, not Swift, Kotlin or Dart.
+
 ## Install
 
-The plugin install is in [Quick start](#quick-start). Other options:
+The short way is in [Quick start](#quick-start). `npx skills add` asks which agents to install for; add `-g` for all your projects. It is a third-party tool that sends usage data unless you set `DISABLE_TELEMETRY=1`.
 
-### Claude Code (copy the skill)
+### Copy the skill by hand
 
-Copy `skills/anti-generic-ui` into `~/.claude/skills/` for all projects, or `.claude/skills/` for one project.
+Copy `skills/anti-generic-ui` into your agent's folder from the table above. This example uses `~/.agents/skills`; for Claude Code use `~/.claude/skills`.
 
 macOS and Linux:
 
 ```bash
 git clone https://github.com/muzvn00/anti-generic-ui.git
-mkdir -p ~/.claude/skills
-cp -r anti-generic-ui/skills/anti-generic-ui ~/.claude/skills/
+mkdir -p ~/.agents/skills
+cp -r anti-generic-ui/skills/anti-generic-ui ~/.agents/skills/
 ```
 
 Windows (PowerShell):
 
 ```powershell
 git clone https://github.com/muzvn00/anti-generic-ui.git
-New-Item -ItemType Directory -Force ~/.claude/skills
-Copy-Item -Recurse -Force anti-generic-ui/skills/anti-generic-ui ~/.claude/skills/
+New-Item -ItemType Directory -Force ~/.agents/skills
+Copy-Item -Recurse -Force anti-generic-ui/skills/anti-generic-ui ~/.agents/skills/
 ```
 
 ### Claude app
@@ -134,13 +164,23 @@ Copy-Item -Recurse -Force anti-generic-ui/skills/anti-generic-ui ~/.claude/skill
 1. Zip the `skills/anti-generic-ui` folder.
 2. Upload the zip as a skill in Settings.
 
-## Use
+### An agent without skills
 
-Claude picks up the skill when you ask it to build, restyle or review a UI. You can also call it by name (as installed by the plugin; a copied skill is just `/anti-generic-ui`):
+Copy the folder anywhere in your project and add this line to the file your agent always reads, such as `AGENTS.md`:
 
 ```text
-/anti-generic-ui:anti-generic-ui Restyle the billing dashboard
+For any UI work, read tools/anti-generic-ui/SKILL.md first and follow it.
 ```
+
+## Use
+
+Your agent picks up the skill when you ask it to build, restyle or review a UI. To be sure it does, name it in the request, which works everywhere:
+
+```text
+Use the anti-generic-ui skill to restyle the billing dashboard
+```
+
+Some agents have a shortcut: `/anti-generic-ui:anti-generic-ui` in Claude Code with the plugin (`/anti-generic-ui` for a copied skill), `$anti-generic-ui` in Codex, `@anti-generic-ui` in OpenCode and Windsurf.
 
 ## The checks
 
@@ -210,7 +250,7 @@ python -m unittest discover -s tests -v
 
 The page audit tests need Chrome or Chromium and are skipped without it; set `CHROME` if the binary isn't on the path. The tests also check that the catalog's palettes are readable, that every rule points to a section that exists and is listed in `tells.md`, that links between the skill's pages resolve, and that `SKILL.md` mentions every page.
 
-Run the skill's test cases with Claude Code (real, billed model runs, with and without the skill):
+Run the skill's test cases (these need Claude Code; real, billed model runs, with and without the skill):
 
 ```bash
 cd skills/anti-generic-ui

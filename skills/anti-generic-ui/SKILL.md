@@ -1,6 +1,8 @@
 ---
 name: anti-generic-ui
-description: Design and restyle user interfaces so they look intentional instead of AI-generated. Use this skill whenever you build, restyle, polish, review or critique any UI (dashboards, admin panels, sidebars, tables, settings screens, landing pages, mobile app screens, components, HTML/CSS, React, Vue, Svelte, Tailwind, shadcn/ui, React Native, Expo), even if the user only says "make it look better", "less generic", "less AI", "more premium", "clean this up", or asks for a screen without mentioning design. Also use it when a UI shows a default AI look: indigo gradients, emoji labels, "Welcome back 👋", equal grids of identical cards, or the newer one, a cream page with a serif headline, terracotta accent and small tracked labels.
+description: Design and restyle user interfaces so they look intentional instead of AI-generated. Use this skill whenever you build, restyle, polish, review or critique any UI (dashboards, admin panels, sidebars, tables, settings screens, landing pages, mobile app screens, components, HTML/CSS, React, Vue, Svelte, Tailwind, shadcn/ui, React Native, Expo), even if the user only says "make it look better", "less generic", "less AI", "more premium", "clean this up", or asks for a screen without mentioning design. Also use it when a UI shows a default AI look, such as indigo gradients, emoji labels, "Welcome back 👋", equal grids of identical cards, or the newer one, a cream page with a serif headline, terracotta accent and small tracked labels.
+license: MIT
+compatibility: Works in any agent that loads Agent Skills, on Windows, macOS and Linux. The source scanner needs Python 3.8+ and the page audit needs a browser the agent can control. Without them the skill still works and says what it skipped.
 ---
 
 # Anti-generic UI
